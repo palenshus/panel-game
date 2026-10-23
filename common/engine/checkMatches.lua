@@ -142,6 +142,9 @@ function Stack:checkMatches()
     self.rise_lock = true
 
     local attackGfxOrigin = self:applyMatchToPanels(matchingPanels, isChainLink, comboSize)
+    if isChainLink and self.frameTricks then
+      self.frameTricks:onChainLink(matchingPanels)
+    end
     local garbagePanels = self:getConnectedGarbagePanels2(matchingPanels)
     --local reference = self:getConnectedGarbagePanels(matchingPanels)
     local garbagePanelCountOnScreen = 0

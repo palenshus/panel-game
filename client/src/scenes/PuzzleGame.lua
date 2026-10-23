@@ -100,6 +100,15 @@ function PuzzleGame.setupNextPuzzle(battleRoom, puzzleSetIterator, puzzleSet, ad
     if puzzle then
       GAME.battleRoom:setGameMode(puzzle:toGameMode())
       GAME.battleRoom.panelSource = puzzle:toPanelSource(config.puzzle_randomColors)
+      if puzzle.level then
+        -- the puzzle only works with the frame timings of its level; customLoad puts the player's level back
+        local sceneParameters = battleRoom.sceneParameters
+        if not sceneParameters.restoreLevelAfterCreation then
+          sceneParameters.restoreLevelAfterCreation = config.puzzle_level
+        end
+        GAME.localPlayer:setLevel(puzzle.level)
+        GAME.localPlayer:setLevelData(LevelPresets.getModern(puzzle.level))
+      end
     end
   end
   return puzzleIndices

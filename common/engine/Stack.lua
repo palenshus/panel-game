@@ -16,6 +16,7 @@ local KeyDataEncoding = require("common.data.KeyDataEncoding")
 local InputCompression= require("common.data.InputCompression")
 local MatchRules = require("common.data.MatchRules")
 local StackBehaviours = require("common.data.StackBehaviours")
+local FrameTricks = require("common.engine.FrameTricks")
 ---@module "common.interface.Rollback"
 
 local rollbackPanelBuffer = {}
@@ -154,6 +155,8 @@ local DIRECTION_ROW = {up = 1, down = -1, left = 0, right = 0}
 ---@field panelSource PanelSource where the Stack gets its panels from
 ---@field swapCount integer
 ---@field wasToppedOut boolean if the stack was topped out at the start of the frame
+---@field startState StackStartState? a board caught mid-play to start from instead of the panel source's starting board
+---@field frameTricks FrameTricks? recognizes frame tricks; only present if a win condition asks for one
 
 
 -- Represents the full panel stack for one player
@@ -271,6 +274,11 @@ local Stack = class(
     s.shake_time = args.stackSetupModifications.shakeTime or 0
     s.shake_time_on_frame = 0
     s.peak_shake_time = 0
+    s.startState = args.stackSetupModifications.startState
+
+    if s.stackWinConditions and s.stackWinConditions[MatchRules.StackWinConditions.FRAME_TRICK] then
+      s.frameTricks = FrameTricks(s)
+    end
 
     s.warningsTriggered = {}
 
@@ -292,7 +300,9 @@ Stack.supportedStackWinConditions = {
   MatchRules.StackWinConditions.MATCHABLE_PANELS,
   MatchRules.StackWinConditions.MATCHABLE_GARBAGE_PANELS,
   MatchRules.StackWinConditions.GARBAGE_BUFFER_EXCEEDED,
-  MatchRules.StackWinConditions.SCORE
+  MatchRules.StackWinConditions.SCORE,
+  MatchRules.StackWinConditions.CHAIN_LENGTH,
+  MatchRules.StackWinConditions.FRAME_TRICK,
 }
 
 ---@return (Panel | fun(row: integer, column: integer, id: integer?): Panel)
@@ -445,6 +455,10 @@ function Stack:saveIntoRollbackCopy(copy)
   self.outgoingGarbage:saveIntoRollbackCopy(copy.outgoingGarbageData)
   prof.pop("outgoingGarbage:saveForRollback")
   self.panelSource:saveIntoRollbackCopy(copy.panelSourceData)
+  if self.frameTricks then
+    copy.frameTricksData = copy.frameTricksData or {}
+    self.frameTricks:saveIntoRollbackCopy(copy.frameTricksData)
+  end
   prof.pop("Stack:saveForRollback")
 end
 
@@ -507,6 +521,9 @@ function Stack:restoreFromRollbackCopy(copy, clock, isRewind)
   self.incomingGarbage:restoreFromRollbackCopy(copy.incomingGarbageData, self.stopWatch, isRewind)
   self.outgoingGarbage:restoreFromRollbackCopy(copy.outgoingGarbageData, self.stopWatch, isRewind)
   self.panelSource:restoreFromRollbackCopy(copy.panelSourceData, clock, isRewind)
+  if self.frameTricks and copy.frameTricksData then
+    self.frameTricks:restoreFromRollbackCopy(copy.frameTricksData)
+  end
 
   if isRewind then
     -- we did roll back but we want to stay here
@@ -580,6 +597,42 @@ function Stack:starting_state()
   for i = 1, rowCount + 1 do
     self:new_row()
     self.cur_row = self.cur_row - 1
+  end
+
+  if self.startState then
+    self:applyStartState(self.startState)
+  end
+end
+
+-- Puts the stack into a state caught mid-play on top of the starting board, which has to hold the same panel colors
+---@param startState StackStartState
+function Stack:applyStartState(startState)
+  if startState.stack then
+    for _, field in ipairs(MatchRules.START_STATE_STACK_FIELDS) do
+      if startState.stack[field] ~= nil then
+        self[field] = startState.stack[field]
+      end
+    end
+  end
+
+  if startState.panels then
+    for _, values in ipairs(startState.panels) do
+      local panel = self.panels[values.row] and self.panels[values.row][values.column]
+      assert(panel, "start state sets a panel outside of the stack at row " .. tostring(values.row) .. " column " .. tostring(values.column))
+      for _, field in ipairs(MatchRules.START_STATE_PANEL_FIELDS) do
+        if values[field] ~= nil then
+          panel[field] = values[field]
+        end
+      end
+    end
+  end
+
+  self.n_active_panels, self.swappingPanelCount = self:getActivePanelCount()
+  self.n_prev_active_panels = self.n_active_panels
+
+  -- the links made before the start are not on record, the chain's garbage has to start somewhere all the same
+  for link = 2, self.chain_counter do
+    self.outgoingGarbage:addChainLink(self.stopWatch + link - self.chain_counter - 1, self.cur_row, self.cur_col)
   end
 end
 
@@ -714,6 +767,11 @@ function Stack:run()
     if self.clock == (consts.COUNTDOWN_START + consts.COUNTDOWN_LENGTH) then
       self.stopWatchIsRunning = true
     end
+  end
+
+  if not self.stopWatchIsRunning and self.behaviours.delaySimulationUntil == "firstInputSameFrame"
+      and self.input_state ~= self:idleInput() then
+    self.stopWatchIsRunning = true
   end
 
   --prof.push("Stack:simulate")
@@ -1239,6 +1297,10 @@ end
 
 -- Swaps panels at the current cursor location
 function Stack:swap(row, col)
+  if self.frameTricks then
+    self.frameTricks:recordSwap(row, col)
+  end
+
   local panels = self.panels
   local leftPanel = panels[row][col]
   local rightPanel = panels[row][col + 1]
@@ -1630,10 +1692,16 @@ function Stack:checkGameWin()
 end
 
 ---@param stackWinCondition StackWinCondition
----@param value integer
+---@param value integer|string
 ---@return boolean
 function Stack:meetsWinCondition(stackWinCondition, value)
-  if stackWinCondition == MatchRules.StackWinConditions.MATCHABLE_PANELS then
+  if stackWinCondition == MatchRules.StackWinConditions.CHAIN_LENGTH then
+    ---@cast value integer
+    return self.chain_counter >= value
+  elseif stackWinCondition == MatchRules.StackWinConditions.FRAME_TRICK then
+    ---@cast value string
+    return self.frameTricks ~= nil and self.frameTricks:countOf(value) > 0
+  elseif stackWinCondition == MatchRules.StackWinConditions.MATCHABLE_PANELS then
     return self:matchablePanelCount() <= value
   elseif stackWinCondition == MatchRules.StackWinConditions.MATCHABLE_GARBAGE_PANELS then
     return not self:hasMatchableGarbage()

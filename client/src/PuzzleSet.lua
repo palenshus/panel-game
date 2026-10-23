@@ -108,15 +108,25 @@ PuzzleSet.keyOrder = {
   Puzzle.PUZZLE_PROPERTY.TYPE,
   Puzzle.PUZZLE_PROPERTY.START_TIMING,
   Puzzle.PUZZLE_PROPERTY.MOVES,
+  Puzzle.PUZZLE_PROPERTY.TRICK,
+  Puzzle.PUZZLE_PROPERTY.CHAIN,
+  Puzzle.PUZZLE_PROPERTY.LEVEL,
+  Puzzle.PUZZLE_PROPERTY.CREDIT,
   Puzzle.PUZZLE_PROPERTY.STOP,
   Puzzle.PUZZLE_PROPERTY.SHAKE,
   Puzzle.PUZZLE_PROPERTY.STACK,
   Puzzle.PUZZLE_PROPERTY.PANEL_BUFFER,
   Puzzle.PUZZLE_PROPERTY.GARBAGE_PANEL_BUFFER,
   Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT,
-  
+  Puzzle.PUZZLE_PROPERTY.START_STATE,
+
   Puzzle.CURSOR_PROPERTY.COLUMN,
-  Puzzle.CURSOR_PROPERTY.ROW
+  Puzzle.CURSOR_PROPERTY.ROW,
+
+  Puzzle.CREDIT_PROPERTY.PLAYER,
+  Puzzle.CREDIT_PROPERTY.DATE,
+
+  Puzzle.START_STATE_PROPERTY.PANELS,
 }
 
 ---@param filePath string
@@ -321,10 +331,24 @@ function PuzzleSet.readV3Puzzle(puzzleData, puzzleSetName, fileIndex)
     garbagePanelBuffer = puzzleData[Puzzle.PUZZLE_PROPERTY.GARBAGE_PANEL_BUFFER],
     solution = puzzleData[Puzzle.PUZZLE_PROPERTY.SOLUTION],
     helpDescription = puzzleData[Puzzle.PUZZLE_PROPERTY.HELP_DESCRIPTION],
-    oldUUIDs = puzzleData[Puzzle.PUZZLE_PROPERTY.OLD_UUIDS]
+    oldUUIDs = puzzleData[Puzzle.PUZZLE_PROPERTY.OLD_UUIDS],
+    trick = puzzleData[Puzzle.PUZZLE_PROPERTY.TRICK],
+    chain = puzzleData[Puzzle.PUZZLE_PROPERTY.CHAIN],
+    level = puzzleData[Puzzle.PUZZLE_PROPERTY.LEVEL],
   }
   if puzzleData[Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT] then
     args.cursorStartLeft = {row = puzzleData[Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT].Row, column = puzzleData[Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT].Column}
+  end
+  local credit = puzzleData[Puzzle.PUZZLE_PROPERTY.CREDIT]
+  if type(credit) == "table" and type(credit[Puzzle.CREDIT_PROPERTY.PLAYER]) == "string" then
+    args.credit = {player = credit[Puzzle.CREDIT_PROPERTY.PLAYER], date = credit[Puzzle.CREDIT_PROPERTY.DATE]}
+  end
+  local startState = puzzleData[Puzzle.PUZZLE_PROPERTY.START_STATE]
+  if type(startState) == "table" then
+    args.startState = {
+      stack = startState[Puzzle.START_STATE_PROPERTY.STACK],
+      panels = startState[Puzzle.START_STATE_PROPERTY.PANELS],
+    }
   end
 
   -- an absent timing is nil, which leaves the puzzle to its default; one that is there but unreadable is

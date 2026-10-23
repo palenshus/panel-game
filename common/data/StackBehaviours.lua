@@ -5,7 +5,9 @@
 ---@field swapStallingPunish integer? how much health is deducted for stalling swaps
 ---@field delaySimulationUntil SimulationDelayOptions?
 
----@alias SimulationDelayOptions ("firstSwap" | "firstInput" | "countdownEnded")
+---@alias SimulationDelayOptions ("firstSwap" | "firstInput" | "firstInputSameFrame" | "countdownEnded")
+-- firstInput starts simulating on the frame after the first input, firstInputSameFrame on the frame of the first input
+-- so inputs recorded on a board caught mid-play replay in step with its physics
 
 local StackBehaviour = {}
 

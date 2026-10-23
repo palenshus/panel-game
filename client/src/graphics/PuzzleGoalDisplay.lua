@@ -24,6 +24,7 @@ local COLORS = {
 ---@field stack Stack The player stack
 ---@field headingLabel Label The heading text label
 ---@field objectiveLabel Label The objective text label
+---@field creditLabel Label? names the player the puzzle was taken from, if it was
 ---@field highlightTimer number Timer for initial highlight effect
 ---@field isHighlighted boolean Whether we are currently in highlight state
 ---@field normalHeadingColor table Normal heading color
@@ -81,6 +82,22 @@ function PuzzleGoalDisplay:createLabels()
   
   self:addChild(self.headingLabel)
   self:addChild(self.objectiveLabel)
+
+  if self.puzzle.credit then
+    self.creditLabel = ui.Label({
+      x = BACKGROUND_PADDING,
+      y = BACKGROUND_PADDING_VERTICAL + 60,
+      width = 0,
+      height = 0,
+      text = "",
+      fontSize = 12,
+      translate = true,
+      hAlign = "left",
+      vAlign = "top",
+      wrapWidth = 200
+    })
+    self:addChild(self.creditLabel)
+  end
 end
 
 function PuzzleGoalDisplay:getHeadingKey()
@@ -90,6 +107,8 @@ function PuzzleGoalDisplay:getHeadingKey()
     return "puzzle_goal_chain_heading"
   elseif self.puzzle.puzzleType == "clear" then
     return "puzzle_goal_clear_heading"
+  elseif self.puzzle.puzzleType == "trick" then
+    return "puzzle_goal_trick_heading"
   else
     return "puzzle_goal_unknown_heading"
   end
@@ -102,6 +121,8 @@ function PuzzleGoalDisplay:getObjectiveKey()
     return "puzzle_goal_chain_objective"
   elseif self.puzzle.puzzleType == "clear" then
     return "puzzle_goal_clear_objective"
+  elseif self.puzzle.puzzleType == "trick" then
+    return "puzzle_goal_trick_objective"
   else
     return ""
   end
@@ -116,6 +137,8 @@ function PuzzleGoalDisplay:getObjectiveReplacements()
       moveNumber = self.stack.swapCount
     end
     return {tostring(moveNumber)}
+  elseif self.puzzle.puzzleType == "trick" then
+    return {loc("puzzle_trick_" .. tostring(self.puzzle.trick)), tostring(self.puzzle.chain)}
   else
     return {}
   end
@@ -127,6 +150,17 @@ function PuzzleGoalDisplay:updateContent()
   local replacements = self:getObjectiveReplacements()
   self.lastObjectiveReplacements = replacements
   self.objectiveLabel:setText(self:getObjectiveKey(), replacements, true)
+
+  if self.creditLabel then
+    local credit = self.puzzle.credit
+    -- loc substitutes with gsub, which reads % in a replacement as an escape
+    local player = credit.player:gsub("%%", "%%%%")
+    if credit.date then
+      self.creditLabel:setText("puzzle_credit_with_date", {player, credit.date}, true)
+    else
+      self.creditLabel:setText("puzzle_credit", {player}, true)
+    end
+  end
   
   -- Apply text colors based on highlight state
   if self.isHighlighted then
@@ -187,6 +221,14 @@ function PuzzleGoalDisplay:updateDimensions()
   local headingHeight = self.headingLabel.drawable and self.headingLabel.drawable:getHeight() or 0
   local objectiveHeight = self.objectiveLabel.drawable and self.objectiveLabel.drawable:getHeight() or 0
   local contentHeight = headingHeight + objectiveHeight + 10
+
+  if self.creditLabel then
+    local creditWidth = self.creditLabel.drawable and self.creditLabel.drawable:getWidth() or 0
+    local creditHeight = self.creditLabel.drawable and self.creditLabel.drawable:getHeight() or 0
+    self.creditLabel.y = self.objectiveLabel.y + objectiveHeight + 6
+    contentWidth = math.max(contentWidth, creditWidth)
+    contentHeight = contentHeight + creditHeight + 6
+  end
   
   self.width = contentWidth + (BACKGROUND_PADDING * 2)
   self.height = contentHeight + (BACKGROUND_PADDING_VERTICAL * 2)

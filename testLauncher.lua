@@ -92,6 +92,7 @@ local allTests = {
   "client.tests.QueueTests",
   "client.tests.PlayerStackRollbackTests",
   "client.tests.PuzzleSetTests",
+  "client.tests.FrameTrickMissionTests",
   "client.tests.PuzzleSetIteratorTests",
   "client.tests.PuzzleLibraryTests",
   "client.tests.ScoresTests",

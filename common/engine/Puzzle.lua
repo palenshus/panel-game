@@ -4,11 +4,16 @@ local GameModes = require("common.data.GameModes")
 local PuzzleSource = require("common.engine.PuzzleSource")
 local MatchRules = require("common.data.MatchRules")
 local Panel = require("common.engine.Panel")
+local FrameTricks = require("common.engine.FrameTricks")
 local system = require("client.src.system")
 
 ---@class GridCoordinate
 ---@field row integer
 ---@field column integer
+
+---@class PuzzleCredit
+---@field player string who played the match the puzzle was taken from
+---@field date string? when the match was played, YYYY-MM-DD
 
 ---@class PuzzleArgs
 ---@field puzzleType PuzzleType
@@ -19,6 +24,11 @@ local system = require("client.src.system")
 ---@field solution string? compressed input string for puzzle solution
 ---@field helpDescription string? optional help text explaining the puzzle pattern
 ---@field oldUUIDs string[]? the UUIDs the puzzle had before its data changed, oldest first
+---@field trick FrameTrickKind? for trick puzzles, the frame trick that has to feed a chain link
+---@field chain integer? for trick puzzles, the chain length that has to be reached
+---@field level integer? the level whose frame timings the puzzle is played with instead of the player's puzzle level
+---@field credit PuzzleCredit? who the puzzle was taken from
+---@field startState StackStartState? the moving parts of a board caught mid-play, on top of the stack's colors
 
 ---@class GarbagePuzzleArgs : PuzzleArgs
 ---@field stopTime integer?
@@ -42,6 +52,11 @@ local system = require("client.src.system")
 ---@field solution string? compressed input string for puzzle solution
 ---@field helpDescription string? optional help text explaining the puzzle pattern
 ---@field oldUUIDs string[]? the UUIDs the puzzle had before its data changed, so records saved under them can be carried to this one
+---@field trick FrameTrickKind? for trick puzzles, the frame trick that has to feed a chain link
+---@field chain integer? for trick puzzles, the chain length that has to be reached
+---@field level integer? the level whose frame timings the puzzle is played with instead of the player's puzzle level
+---@field credit PuzzleCredit? who the puzzle was taken from
+---@field startState StackStartState? the moving parts of a board caught mid-play, on top of the stack's colors
 ---@field fileIndex integer? which entry of its set in the file the puzzle was read from, set by the loader; a puzzle the loader hid leaves a gap, so this is not its position in the set
 ---@field puzzleEverBeaten boolean? dynamically added field indicating if this puzzle was ever completed
 ---@field trainingDate number? dynamically added field for spaced repetition training scheduling
@@ -55,7 +70,9 @@ Puzzle = class(
     if puzzleArgs.startTiming then
       self.startTiming = puzzleArgs.startTiming
     else
-      if self.puzzleType == Puzzle.PUZZLE_TYPES.clear or self.puzzleType == Puzzle.PUZZLE_TYPES.chain then
+      if self.puzzleType == Puzzle.PUZZLE_TYPES.trick then
+        self.startTiming = Puzzle.START_TIMINGS.resume
+      elseif self.puzzleType == Puzzle.PUZZLE_TYPES.clear or self.puzzleType == Puzzle.PUZZLE_TYPES.chain then
         if self.cursorStartLeft then
           self.startTiming = Puzzle.START_TIMINGS.firstInput
         else
@@ -76,6 +93,11 @@ Puzzle = class(
     self.solution = puzzleArgs.solution
     self.helpDescription = puzzleArgs.helpDescription
     self.oldUUIDs = puzzleArgs.oldUUIDs
+    self.trick = puzzleArgs.trick
+    self.chain = puzzleArgs.chain
+    self.level = puzzleArgs.level
+    self.credit = puzzleArgs.credit
+    self.startState = puzzleArgs.startState
 
     self.UUID = Puzzle.getV2UUID(self)
     self.randomizeColors = false
@@ -122,14 +144,47 @@ function Puzzle.getV2UUID(puzzle)
     cursorString = tostring(puzzle.cursorStartLeft.row) .. "," .. tostring(puzzle.cursorStartLeft.column)
   end
   local hashString = puzzle.stack .. puzzle.puzzleType .. tostring(puzzle.startTiming) .. tostring(puzzle.moves) .. tostring(puzzle.stopTime) .. tostring(puzzle.shakeTime) .. cursorString .. tostring(puzzle.panelBuffer) .. tostring(puzzle.garbageBuffer)
+  -- appended only when present so the puzzles from before these fields keep their UUIDs
+  if puzzle.trick or puzzle.chain or puzzle.level or puzzle.startState then
+    hashString = hashString .. tostring(puzzle.trick) .. tostring(puzzle.chain) .. tostring(puzzle.level) .. Puzzle.startStateString(puzzle.startState)
+  end
   return hashAndEncode(hashString)
 end
 
----@alias PuzzleStartTiming "countdown" | "immediately" | "firstInput" | "firstSwap"
+-- A start state written out in a fixed order, for hashing
+---@param startState StackStartState?
+---@return string
+function Puzzle.startStateString(startState)
+  if not startState then
+    return ""
+  end
 
-Puzzle.START_TIMINGS = { countdown = "countdown", immediately = "immediately", firstInput = "firstInput", firstSwap = "firstSwap" }
+  local parts = {}
+  if startState.stack then
+    for _, field in ipairs(MatchRules.START_STATE_STACK_FIELDS) do
+      if startState.stack[field] ~= nil then
+        parts[#parts + 1] = field .. "=" .. tostring(startState.stack[field])
+      end
+    end
+  end
+  for _, values in ipairs(startState.panels or {}) do
+    parts[#parts + 1] = "@" .. tostring(values.row) .. "," .. tostring(values.column)
+    for _, field in ipairs(MatchRules.START_STATE_PANEL_FIELDS) do
+      if values[field] ~= nil then
+        parts[#parts + 1] = field .. "=" .. tostring(values[field])
+      end
+    end
+  end
+
+  return table.concat(parts, ";")
+end
+
+---@alias PuzzleStartTiming "countdown" | "immediately" | "firstInput" | "firstSwap" | "resume"
+
+-- resume starts the simulation on the frame of the first input, for boards caught mid-play
+Puzzle.START_TIMINGS = { countdown = "countdown", immediately = "immediately", firstInput = "firstInput", firstSwap = "firstSwap", resume = "resume" }
 -- how a puzzle file spells each start timing; files written before the saver was fixed used the START_TIMINGS spelling
-Puzzle.START_TIMING_IN_FILE = { countdown = "Countdown", immediately = "Immediately", firstInput = "First Input", firstSwap = "First Swap" }
+Puzzle.START_TIMING_IN_FILE = { countdown = "Countdown", immediately = "Immediately", firstInput = "First Input", firstSwap = "First Swap", resume = "Resume" }
 
 -- Both spellings are read so that a file written before the saver was fixed still says what it means.
 ---@param value any the StartTiming read from a puzzle file
@@ -164,7 +219,7 @@ function Puzzle.startTimingSpellings()
 end
 
 ---@enum PuzzleType
-Puzzle.PUZZLE_TYPES = { moves = "moves", chain = "chain", clear = "clear" }
+Puzzle.PUZZLE_TYPES = { moves = "moves", chain = "chain", clear = "clear", trick = "trick" }
 
 -- The puzzle types a file may ask for, as a readable list, so a warning about a bad one can say what
 -- would have been accepted
@@ -187,13 +242,29 @@ Puzzle.PUZZLE_PROPERTY = {
   CURSOR_START_LEFT = "CursorStartLeft",
   SOLUTION = "Solution",
   HELP_DESCRIPTION = "Help Description",
-  OLD_UUIDS = "Old UUIDs"
+  OLD_UUIDS = "Old UUIDs",
+  TRICK = "Trick",
+  CHAIN = "Chain",
+  LEVEL = "Level",
+  CREDIT = "Credit",
+  START_STATE = "Start State",
 }
 
 
 Puzzle.CURSOR_PROPERTY = {
   COLUMN = "Column",
   ROW = "Row"
+}
+
+Puzzle.CREDIT_PROPERTY = {
+  PLAYER = "Player",
+  DATE = "Date",
+}
+
+-- how a puzzle file spells the parts of a start state; the fields inside use the engine's names
+Puzzle.START_STATE_PROPERTY = {
+  STACK = "Stack",
+  PANELS = "Panels",
 }
 
 
@@ -223,12 +294,17 @@ function Puzzle.getPuzzleKeyOrder()
     Puzzle.PUZZLE_PROPERTY.TYPE,
     Puzzle.PUZZLE_PROPERTY.START_TIMING,
     Puzzle.PUZZLE_PROPERTY.MOVES,
+    Puzzle.PUZZLE_PROPERTY.TRICK,
+    Puzzle.PUZZLE_PROPERTY.CHAIN,
+    Puzzle.PUZZLE_PROPERTY.LEVEL,
+    Puzzle.PUZZLE_PROPERTY.CREDIT,
     Puzzle.PUZZLE_PROPERTY.STOP,
     Puzzle.PUZZLE_PROPERTY.SHAKE,
     Puzzle.PUZZLE_PROPERTY.STACK,
     Puzzle.PUZZLE_PROPERTY.PANEL_BUFFER,
     Puzzle.PUZZLE_PROPERTY.GARBAGE_PANEL_BUFFER,
     Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT,
+    Puzzle.PUZZLE_PROPERTY.START_STATE,
     Puzzle.PUZZLE_PROPERTY.SOLUTION,
     Puzzle.PUZZLE_PROPERTY.HELP_DESCRIPTION,
     Puzzle.PUZZLE_PROPERTY.OLD_UUIDS
@@ -374,6 +450,22 @@ function Puzzle:validate()
     end
   end
 
+  if self.puzzleType == Puzzle.PUZZLE_TYPES.trick then
+    if type(self.trick) ~= "string" or not FrameTricks.isKind(self.trick) then
+      errMessage = errMessage ..
+      "\nInvalid trick " .. tostring(self.trick) .. ", available tricks are: " .. table.concat(FrameTricks.KINDS, ", ")
+    end
+    if not tonumber(self.chain) or tonumber(self.chain) < 2 then
+      errMessage = errMessage ..
+      "\nInvalid chain for a trick puzzle, expecting a number of at least 2 but instead got " .. tostring(self.chain)
+    end
+  end
+
+  if self.level ~= nil and (not tonumber(self.level) or self.level < 1 or self.level > 11) then
+    errMessage = errMessage ..
+    "\nInvalid level, expecting a number between 1 and 11 but instead got " .. tostring(self.level)
+  end
+
   return errMessage == "", errMessage
 end
 
@@ -392,8 +484,25 @@ function Puzzle:getSaveData()
     [Puzzle.PUZZLE_PROPERTY.GARBAGE_PANEL_BUFFER] = self.garbageBuffer,
     [Puzzle.PUZZLE_PROPERTY.SOLUTION] = self.solution,
     [Puzzle.PUZZLE_PROPERTY.HELP_DESCRIPTION] = self.helpDescription,
-    [Puzzle.PUZZLE_PROPERTY.OLD_UUIDS] = self.oldUUIDs
+    [Puzzle.PUZZLE_PROPERTY.OLD_UUIDS] = self.oldUUIDs,
+    [Puzzle.PUZZLE_PROPERTY.TRICK] = self.trick,
+    [Puzzle.PUZZLE_PROPERTY.CHAIN] = self.chain,
+    [Puzzle.PUZZLE_PROPERTY.LEVEL] = self.level,
   }
+
+  if self.credit then
+    puzzleData[Puzzle.PUZZLE_PROPERTY.CREDIT] = {
+      [Puzzle.CREDIT_PROPERTY.PLAYER] = self.credit.player,
+      [Puzzle.CREDIT_PROPERTY.DATE] = self.credit.date,
+    }
+  end
+
+  if self.startState then
+    puzzleData[Puzzle.PUZZLE_PROPERTY.START_STATE] = {
+      [Puzzle.START_STATE_PROPERTY.STACK] = self.startState.stack,
+      [Puzzle.START_STATE_PROPERTY.PANELS] = self.startState.panels,
+    }
+  end
 
   if self.cursorStartLeft then
     puzzleData[Puzzle.PUZZLE_PROPERTY.CURSOR_START_LEFT] = {
@@ -478,6 +587,10 @@ function Puzzle:toGameMode()
     if self.puzzleType == Puzzle.PUZZLE_TYPES.chain then
       mode.matchRules.stackOverConditions[MatchRules.StackOverConditions.CHAIN] = false
       mode.matchRules.stackWinConditions[MatchRules.StackWinConditions.MATCHABLE_PANELS] = 0
+    elseif self.puzzleType == Puzzle.PUZZLE_TYPES.trick then
+      mode.matchRules.stackOverConditions[MatchRules.StackOverConditions.CHAIN] = false
+      mode.matchRules.stackWinConditions[MatchRules.StackWinConditions.FRAME_TRICK] = self.trick
+      mode.matchRules.stackWinConditions[MatchRules.StackWinConditions.CHAIN_LENGTH] = self.chain
     elseif self.puzzleType == Puzzle.PUZZLE_TYPES.moves then
       mode.matchRules.stackWinConditions[MatchRules.StackWinConditions.MATCHABLE_PANELS] = 0
     end
@@ -491,12 +604,16 @@ function Puzzle:toGameMode()
     mode.matchRules.stackSetupModifications.behaviours.delaySimulationUntil = "firstInput"
   elseif self.startTiming == Puzzle.START_TIMINGS.firstSwap then
     mode.matchRules.stackSetupModifications.behaviours.delaySimulationUntil = "firstSwap"
+  elseif self.startTiming == Puzzle.START_TIMINGS.resume then
+    mode.matchRules.stackSetupModifications.behaviours.delaySimulationUntil = "firstInputSameFrame"
   end
 
   if self.cursorStartLeft then
     mode.matchRules.stackSetupModifications.startingRow = self.cursorStartLeft.row
     mode.matchRules.stackSetupModifications.startingCol = self.cursorStartLeft.column
   end
+
+  mode.matchRules.stackSetupModifications.startState = self.startState
 
   return mode
 end
@@ -531,7 +648,12 @@ function Puzzle.newPuzzleWithPuzzleString(puzzleString, originalPuzzle)
     garbagePanelBuffer = originalPuzzle.garbageBuffer,
     solution = originalPuzzle.solution,
     helpDescription = originalPuzzle.helpDescription,
-    oldUUIDs = originalPuzzle.oldUUIDs
+    oldUUIDs = originalPuzzle.oldUUIDs,
+    trick = originalPuzzle.trick,
+    chain = originalPuzzle.chain,
+    level = originalPuzzle.level,
+    credit = originalPuzzle.credit,
+    startState = originalPuzzle.startState,
   })
   -- the derived puzzle stands in for the original, so it is saved back to the entry that one came from
   puzzle.fileIndex = originalPuzzle.fileIndex
