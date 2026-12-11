@@ -78,11 +78,12 @@ function PuzzleLibraryTests.testAWinUnderAnOldUUIDStillCounts()
   assert(puzzle.puzzleEverBeaten, "the win under the old UUID counts")
 end
 
--- the shipped chain puzzles that became goal lists
+-- the shipped chain puzzles in Puzzles.json that became goal lists
 ---@return Puzzle[]
 local function shippedGoalListPuzzles()
   local puzzleLibrary = PuzzleLibrary(Scores())
-  local shippedSet = puzzleLibrary:puzzleSetFromPath(consts.PUZZLES_LOAD_DIRECTORY)
+  local sets = puzzleLibrary:puzzleSetsFromFile(consts.PUZZLES_LOAD_DIRECTORY .. "/Puzzles.json")
+  local shippedSet = PuzzleSet("pz_puzzles", nil, {}, sets)
   local goalListPuzzles = {}
   for _, puzzle in ipairs(puzzleLibrary:flattenedPuzzleSetForPuzzleSet(shippedSet).puzzles) do
     if puzzle.puzzleType == Puzzle.GOALS_TYPE then

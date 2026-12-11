@@ -83,6 +83,7 @@ A "clear" puzzle, or a "Clear" goal, uses its "GarbagePanelBuffer" for the panel
 - **"Empty Board"** - no colored panel is left
 - **"Clear"** - garbage must be revealed past the end of the "GarbagePanelBuffer" before health runs out
 - **"x4"** - a chain that ends at exactly x4. Any size from x2 up can be asked for. A chain that ends at x3 or runs on to x5 does not count.
+- **"x4+"** - a chain that ends at x4 or higher. Any size from x2 up can be asked for. A chain that ends at x4, x5, or larger counts.
 - **"+6"** - a match of exactly 6 panels. Any size from +4 up can be asked for. A bigger or smaller combo does not count.
 
 Any goals can be listed together, for example `["Empty Board", "x3", "+5"]`. A goal listed twice has to be made twice: `["x2", "x2"]` asks for two separate x2 chains. In-game, the goal box shows a card for every chain and combo goal and marks each one as it is made.

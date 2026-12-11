@@ -40,22 +40,27 @@ local COLORS = {
   border = {1.0, 0.8, 0.1, 0.4},
   heading = {1.0, 0.8, 0.2, 1.0},
   objective = {0.9, 0.7, 0.1, 1.0},
+  info = {0.85, 0.85, 0.92, 1.0},
+  failed = {1.0, 0.5, 0.45, 1.0},
   complete = {0.4, 0.9, 0.4, 1.0},
   white = {1, 1, 1, 1}
 }
 
 ---@class PuzzleGoalCard one chain or combo card in the box; a goal asked for twice has two
 ---@field isChain boolean
+---@field atLeast boolean?
 ---@field size integer
 ---@field complete boolean
 ---@field checkAnimationElapsed number? seconds into the check animation played when the card completes, nil when none is playing
 
 ---@class PuzzleGoalRow one line of objective text
----@field goalKind PuzzleGoalKind | "swaps"
+---@field goalKind PuzzleGoalKind | "swaps" | "bestChain"
 ---@field size integer? the chain or combo size the row is about
 ---@field key string localization key
 ---@field label Label
 ---@field complete boolean
+---@field failed boolean?
+---@field lastKey string?
 ---@field lastReplacement string?
 
 ---@class PuzzleGoalDisplayOptions : UiElementOptions
@@ -84,10 +89,15 @@ local PuzzleGoalDisplay = class(
 
     self.goalCounts = {
       [Puzzle.GOAL_KINDS.chain] = self.puzzle:goalCountsBySize(Puzzle.GOAL_KINDS.chain),
+      [Puzzle.GOAL_KINDS.chainAtLeast] = self.puzzle:goalCountsBySize(Puzzle.GOAL_KINDS.chainAtLeast),
       [Puzzle.GOAL_KINDS.combo] = self.puzzle:goalCountsBySize(Puzzle.GOAL_KINDS.combo)
     }
     -- reused every frame so that following the stack's progress allocates nothing
-    self.cardPositions = {[true] = {}, [false] = {}}
+    self.cardPositions = {
+      [Puzzle.GOAL_KINDS.chain] = {},
+      [Puzzle.GOAL_KINDS.chainAtLeast] = {},
+      [Puzzle.GOAL_KINDS.combo] = {}
+    }
     self.replacements = {}
 
     self.cards = self:createCards()
@@ -104,8 +114,13 @@ PuzzleGoalDisplay.TYPE = "PuzzleGoalDisplay"
 function PuzzleGoalDisplay:createCards()
   local cards = {}
   for _, goal in ipairs(self.puzzle.goals) do
-    if goal.kind == Puzzle.GOAL_KINDS.chain or goal.kind == Puzzle.GOAL_KINDS.combo then
-      cards[#cards + 1] = {isChain = goal.kind == Puzzle.GOAL_KINDS.chain, size = goal.size, complete = false}
+    if goal.kind == Puzzle.GOAL_KINDS.chain or goal.kind == Puzzle.GOAL_KINDS.chainAtLeast or goal.kind == Puzzle.GOAL_KINDS.combo then
+      cards[#cards + 1] = {
+        isChain = goal.kind ~= Puzzle.GOAL_KINDS.combo,
+        atLeast = goal.kind == Puzzle.GOAL_KINDS.chainAtLeast,
+        size = goal.size,
+        complete = false
+      }
     end
   end
   return cards
@@ -128,7 +143,7 @@ function PuzzleGoalDisplay:getHeadingKey()
     return "puzzle_goal_clear_heading"
   end
 
-  local hasChain = self.puzzle:hasGoal(Puzzle.GOAL_KINDS.chain)
+  local hasChain = self.puzzle:hasGoal(Puzzle.GOAL_KINDS.chain) or self.puzzle:hasGoal(Puzzle.GOAL_KINDS.chainAtLeast)
   local hasCombo = self.puzzle:hasGoal(Puzzle.GOAL_KINDS.combo)
   if hasChain and hasCombo then
     return "puzzle_goal_combo_chain_heading"
@@ -145,7 +160,7 @@ function PuzzleGoalDisplay:getHeadingKey()
 end
 
 -- Adds a line of objective text under the cards
----@param goalKind PuzzleGoalKind | "swaps"
+---@param goalKind PuzzleGoalKind | "swaps" | "bestChain"
 ---@param key string
 ---@param size integer?
 function PuzzleGoalDisplay:addRow(goalKind, key, size)
@@ -203,14 +218,19 @@ function PuzzleGoalDisplay:createLabels()
     self:addRow(Puzzle.GOAL_KINDS.emptyBoard, key)
   elseif self.puzzle.puzzleType == Puzzle.PUZZLE_TYPES.chain then
     self:addRow(Puzzle.GOAL_KINDS.legacyChain, "puzzle_goal_chain_objective")
+    self:addRow("bestChain", "puzzle_goal_best_chain_none")
   else
     self:addTargetRows(Puzzle.GOAL_KINDS.chain, "puzzle_goal_chain_target_objective", "puzzle_goal_chain_target_repeated_objective")
+    self:addTargetRows(Puzzle.GOAL_KINDS.chainAtLeast, "puzzle_goal_chain_at_least_objective", "puzzle_goal_chain_at_least_repeated_objective")
     self:addTargetRows(Puzzle.GOAL_KINDS.combo, "puzzle_goal_combo_target_objective", "puzzle_goal_combo_target_repeated_objective")
     if self.puzzle:hasGoal(Puzzle.GOAL_KINDS.emptyBoard) then
       self:addRow(Puzzle.GOAL_KINDS.emptyBoard, "puzzle_goal_empty_board_objective")
     end
     if self.puzzle:hasGoal(Puzzle.GOAL_KINDS.clear) then
       self:addRow(Puzzle.GOAL_KINDS.clear, "puzzle_goal_clear_objective")
+    end
+    if self.puzzle:hasGoal(Puzzle.GOAL_KINDS.chain) or self.puzzle:hasGoal(Puzzle.GOAL_KINDS.chainAtLeast) then
+      self:addRow("bestChain", "puzzle_goal_best_chain_none")
     end
     if self.puzzle.moves > 0 then
       self:addRow("swaps", "puzzle_goal_swaps_left")
@@ -225,15 +245,84 @@ function PuzzleGoalDisplay:swapsLeft()
   return swapLimit - self.stack.swapCount
 end
 
--- The values filled into a row's text: the goal's size and count, or the swaps left
+-- The largest chain the stack has made so far, including one still running
+---@return integer
+function PuzzleGoalDisplay:bestChain()
+  local best = self.stack.chain_counter or 0
+  if best < 2 then
+    best = 0
+  end
+  for size, count in pairs(self.stack.tally.chains) do
+    if count > 0 and size > best then
+      best = size
+    end
+  end
+  return best
+end
+
+-- How many chains of at least minSize the stack has finished so far
+---@param minSize integer
+---@return integer
+function PuzzleGoalDisplay:madeChainAtLeastCount(minSize)
+  local total = 0
+  for size, count in pairs(self.stack.tally.chains) do
+    if size >= minSize then
+      total = total + count
+    end
+  end
+  return total
+end
+
+-- Whether every chain goal asked for by the puzzle has been met
+---@return boolean
+function PuzzleGoalDisplay:allChainGoalsComplete()
+  local exactCounts = self.goalCounts[Puzzle.GOAL_KINDS.chain]
+  local atLeastCounts = self.goalCounts[Puzzle.GOAL_KINDS.chainAtLeast]
+  if not exactCounts and not atLeastCounts then
+    return false
+  end
+  if exactCounts then
+    for size, needed in pairs(exactCounts) do
+      if self:madeCount(true, size) < needed then
+        return false
+      end
+    end
+  end
+  if atLeastCounts then
+    for size, needed in pairs(atLeastCounts) do
+      if self:madeChainAtLeastCount(size) < needed then
+        return false
+      end
+    end
+  end
+  return true
+end
+
+-- The localization key to show for a row right now
+---@param row PuzzleGoalRow
+---@return string
+function PuzzleGoalDisplay:rowKey(row)
+  if row.goalKind == "bestChain" then
+    return self:bestChain() > 0 and "puzzle_goal_best_chain" or "puzzle_goal_best_chain_none"
+  end
+  return row.key
+end
+
+-- The values filled into a row's text: the goal's size and count, the best chain, or the swaps left
 ---@param row PuzzleGoalRow
 ---@return string[] # the display's one buffer, only good until the next call
 function PuzzleGoalDisplay:rowReplacements(row)
   local replacements = self.replacements
   table.clear(replacements)
-  if row.goalKind == Puzzle.GOAL_KINDS.chain or row.goalKind == Puzzle.GOAL_KINDS.combo then
+  if row.goalKind == Puzzle.GOAL_KINDS.chain or row.goalKind == Puzzle.GOAL_KINDS.chainAtLeast
+      or row.goalKind == Puzzle.GOAL_KINDS.combo then
     replacements[1] = tostring(row.size)
     replacements[2] = tostring(self.goalCounts[row.goalKind][row.size])
+  elseif row.goalKind == "bestChain" then
+    local best = self:bestChain()
+    if best > 0 then
+      replacements[1] = tostring(best)
+    end
   elseif row.goalKind == "swaps" or row.key == "puzzle_goal_move_objective" then
     replacements[1] = tostring(self:swapsLeft())
   end
@@ -256,6 +345,10 @@ function PuzzleGoalDisplay:rowIsComplete(row)
   if row.goalKind == Puzzle.GOAL_KINDS.chain or row.goalKind == Puzzle.GOAL_KINDS.combo then
     local isChain = row.goalKind == Puzzle.GOAL_KINDS.chain
     return self:madeCount(isChain, row.size) >= self.goalCounts[row.goalKind][row.size]
+  elseif row.goalKind == Puzzle.GOAL_KINDS.chainAtLeast then
+    return self:madeChainAtLeastCount(row.size) >= self.goalCounts[Puzzle.GOAL_KINDS.chainAtLeast][row.size]
+  elseif row.goalKind == "bestChain" then
+    return self:allChainGoalsComplete()
   elseif self:isOldType() then
     -- a puzzle of an old type has the one goal, which ends it the moment it is met
     return false
@@ -267,16 +360,34 @@ function PuzzleGoalDisplay:rowIsComplete(row)
   return false
 end
 
+-- The text color for a row given whether it is complete and whether the stack has lost
+---@param row PuzzleGoalRow
+---@param complete boolean
+---@param failed boolean
+---@return number[]
+local function rowColor(row, complete, failed)
+  if complete then
+    return COLORS.complete
+  elseif row.goalKind == "bestChain" then
+    return failed and COLORS.failed or COLORS.info
+  end
+  return COLORS.objective
+end
+
 -- The first cards of a size complete first, as many as the stack has made of it
 ---@param playEffects boolean whether a card that completes plays its check animation
 function PuzzleGoalDisplay:refreshCards(playEffects)
-  table.clear(self.cardPositions[true])
-  table.clear(self.cardPositions[false])
+  table.clear(self.cardPositions[Puzzle.GOAL_KINDS.chain])
+  table.clear(self.cardPositions[Puzzle.GOAL_KINDS.chainAtLeast])
+  table.clear(self.cardPositions[Puzzle.GOAL_KINDS.combo])
   for _, card in ipairs(self.cards) do
-    local positions = self.cardPositions[card.isChain]
+    local bucket = card.atLeast and Puzzle.GOAL_KINDS.chainAtLeast
+      or (card.isChain and Puzzle.GOAL_KINDS.chain or Puzzle.GOAL_KINDS.combo)
+    local positions = self.cardPositions[bucket]
     local position = (positions[card.size] or 0) + 1
     positions[card.size] = position
-    local complete = position <= self:madeCount(card.isChain, card.size)
+    local achieved = card.atLeast and self:madeChainAtLeastCount(card.size) or self:madeCount(card.isChain, card.size)
+    local complete = position <= achieved
     if complete and not card.complete and playEffects then
       card.checkAnimationElapsed = 0
     end
@@ -289,16 +400,21 @@ end
 function PuzzleGoalDisplay:refreshProgress(playEffects)
   self:refreshCards(playEffects)
 
+  local stackLost = (self.stack.game_over_clock or 0) > 0
   for _, row in ipairs(self.rows) do
     local complete = self:rowIsComplete(row)
+    local failed = not complete and stackLost
+    local key = self:rowKey(row)
     local replacements = self:rowReplacements(row)
     local replacement = table.concat(replacements, ",")
-    if complete ~= row.complete or replacement ~= row.lastReplacement then
+    if complete ~= row.complete or failed ~= row.failed or key ~= row.lastKey or replacement ~= row.lastReplacement then
       row.complete = complete
+      row.failed = failed
+      row.lastKey = key
       row.lastReplacement = replacement
       -- the label keeps the table it is given and skips a table it already has, so a changed row gets its own copy
-      row.label:setText(row.key, {unpack(replacements)}, true)
-      local color = complete and COLORS.complete or COLORS.objective
+      row.label:setText(key, {unpack(replacements)}, true)
+      local color = rowColor(row, complete, failed)
       row.label:setTextColor(color[1], color[2], color[3], color[4])
       self.needsLayout = true
     end

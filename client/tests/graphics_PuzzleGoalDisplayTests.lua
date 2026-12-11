@@ -233,3 +233,74 @@ end
 
 aSettledCheckAnimationLeavesNoGlowToDraw()
 aCheckAnimationJustStartedHasNotDimmedTheCard()
+
+---@param display PuzzleGoalDisplay
+---@return PuzzleGoalRow?
+local function bestChainRow(display)
+  for _, row in ipairs(display.rows) do
+    if row.goalKind == "bestChain" then
+      return row
+    end
+  end
+end
+
+local function aChainPuzzleTracksTheBestChainLiveAndAfterItEnds()
+  local stack = fakeStack(18)
+  stack.chain_counter = 0
+  stack.game_over_clock = 0
+  local display = goalDisplay({"x5"}, stack)
+
+  local row = bestChainRow(display)
+  assert(row and row.lastKey == "puzzle_goal_best_chain_none", "starts showing no chain made")
+
+  stack.chain_counter = 3
+  display:update(0.016)
+  assert(row.lastKey == "puzzle_goal_best_chain" and row.lastReplacement == "3", "tracks a running chain live")
+
+  stack.chain_counter = 0
+  stack.tally:addChain(4)
+  stack.game_over_clock = 120
+  display:update(0.016)
+  assert(row.lastKey == "puzzle_goal_best_chain" and row.lastReplacement == "4", "persists achieved chain after fail")
+  assert(row.failed and not row.complete, "marks achieved chain row as failed when puzzle lost")
+
+  -- overshooting an exact x5 goal shows the x6 that was actually achieved
+  stack.tally:addChain(6)
+  display:update(0.016)
+  assert(row.lastReplacement == "6", "shows overshot chain size too")
+
+  -- rollback clears the best chain back to none
+  ChainComboTally():copyTo(stack.tally)
+  stack.game_over_clock = 0
+  display:update(0.016)
+  assert(row.lastKey == "puzzle_goal_best_chain_none" and not row.failed)
+end
+
+local function aNonChainPuzzleHasNoBestChainRow()
+  local display = goalDisplay({"+6"}, fakeStack(6))
+  assert(bestChainRow(display) == nil)
+end
+
+local function aChainAtLeastCardAndRowCompleteOnALargerChain()
+  local stack = fakeStack(18)
+  stack.chain_counter = 0
+  stack.game_over_clock = 0
+  local display = goalDisplay({"x5+"}, stack)
+
+  assert(#display.cards == 1 and display.cards[1].isChain and display.cards[1].atLeast and display.cards[1].size == 5)
+  assert(display:getHeadingKey() == "puzzle_goal_chain_heading")
+
+  stack.tally:addChain(4)
+  display:update(0.016)
+  assert(not display.cards[1].complete, "x4 does not satisfy x5+")
+
+  stack.tally:addChain(6)
+  display:update(0.016)
+  assert(display.cards[1].complete, "x6 satisfies x5+")
+  local row = bestChainRow(display)
+  assert(row and row.complete and row.lastReplacement == "6")
+end
+
+aChainPuzzleTracksTheBestChainLiveAndAfterItEnds()
+aNonChainPuzzleHasNoBestChainRow()
+aChainAtLeastCardAndRowCompleteOnALargerChain()

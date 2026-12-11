@@ -32,12 +32,14 @@ MatchRules.StackOverConditions = { HEALTH = "HEALTH", SWAPS = "SWAPS", CHAIN = "
 -- a stack wins once every condition it has holds: MATCHABLE_GARBAGE_PANELS once every block on the board is hit,
 -- GARBAGE_BUFFER_EXCEEDED once a hit needs more garbage panels than the panel source's buffer holds,
 -- CHAINS and COMBOS (size -> how many) once that many chains ended at, or matches were made of, exactly each size;
+-- CHAINS_AT_LEAST (minSize -> how many) once that many chains ended at minSize or larger;
 -- clear puzzles no longer use MATCHABLE_GARBAGE_PANELS, it stays for the replays recorded with it
 MatchRules.StackWinConditions = {
   MATCHABLE_PANELS = "MATCHABLE_PANELS",
   MATCHABLE_GARBAGE_PANELS = "MATCHABLE_GARBAGE_PANELS",
   GARBAGE_BUFFER_EXCEEDED = "GARBAGE_BUFFER_EXCEEDED",
   CHAINS = "CHAINS",
+  CHAINS_AT_LEAST = "CHAINS_AT_LEAST",
   COMBOS = "COMBOS",
   SCORE = "SCORE"
 }

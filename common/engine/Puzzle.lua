@@ -197,11 +197,11 @@ end
 
 Puzzle.GOALS_TYPE = "goals"
 
----@alias PuzzleGoalKind "emptyBoard" | "clear" | "legacyChain" | "chain" | "combo" | "unknown"
+---@alias PuzzleGoalKind "emptyBoard" | "clear" | "legacyChain" | "chain" | "chainAtLeast" | "combo" | "unknown"
 -- legacyChain is the chain type of a version 3 file: empty the board without ever letting the chain end.
 -- A goal list cannot ask for it, it only exists so those files play as they always did.
-Puzzle.GOAL_KINDS = { emptyBoard = "emptyBoard", clear = "clear", legacyChain = "legacyChain", chain = "chain", combo = "combo",
-                      unknown = "unknown" }
+Puzzle.GOAL_KINDS = { emptyBoard = "emptyBoard", clear = "clear", legacyChain = "legacyChain", chain = "chain",
+                      chainAtLeast = "chainAtLeast", combo = "combo", unknown = "unknown" }
 Puzzle.MIN_CHAIN_GOAL = 2
 Puzzle.MIN_COMBO_GOAL = 4
 
@@ -211,7 +211,7 @@ local LEGACY_TYPE_TO_GOAL_KIND = {
   chain = Puzzle.GOAL_KINDS.legacyChain
 }
 
--- Reads one goal as a puzzle file spells it, ignoring case and spaces: Empty Board, Clear, xN or +N
+-- Reads one goal as a puzzle file spells it, ignoring case and spaces: Empty Board, Clear, xN, xN+ or +N
 ---@param value any one entry of a file's Puzzle Type list
 ---@return PuzzleGoal? goal nil for anything that is not a goal
 function Puzzle.parseGoal(value)
@@ -223,6 +223,10 @@ function Puzzle.parseGoal(value)
     return {kind = Puzzle.GOAL_KINDS.emptyBoard}
   elseif text == "clear" then
     return {kind = Puzzle.GOAL_KINDS.clear}
+  end
+  local chainAtLeastSize = string.match(text, "^x(%d+)%+$")
+  if chainAtLeastSize then
+    return {kind = Puzzle.GOAL_KINDS.chainAtLeast, size = tonumber(chainAtLeastSize)}
   end
   local chainSize = string.match(text, "^x(%d+)$")
   if chainSize then
@@ -245,6 +249,8 @@ function Puzzle.goalToFile(goal)
     return "Clear"
   elseif goal.kind == Puzzle.GOAL_KINDS.chain then
     return "x" .. goal.size
+  elseif goal.kind == Puzzle.GOAL_KINDS.chainAtLeast then
+    return "x" .. goal.size .. "+"
   elseif goal.kind == Puzzle.GOAL_KINDS.combo then
     return "+" .. goal.size
   end
@@ -448,7 +454,7 @@ function Puzzle:goalProblems()
       problems = problems .. "\nInvalid puzzle type '" .. tostring(goal.text)
         .. "' detected, a goal is one of Empty Board, Clear, a chain like x4 or a combo like +6,"
         .. " and the one word type of a version 3 file is one of " .. Puzzle.puzzleTypeNames()
-    elseif goal.kind == Puzzle.GOAL_KINDS.chain and goal.size < Puzzle.MIN_CHAIN_GOAL then
+    elseif (goal.kind == Puzzle.GOAL_KINDS.chain or goal.kind == Puzzle.GOAL_KINDS.chainAtLeast) and goal.size < Puzzle.MIN_CHAIN_GOAL then
       problems = problems .. "\nThe smallest chain is x" .. Puzzle.MIN_CHAIN_GOAL .. ", got x" .. goal.size
     elseif goal.kind == Puzzle.GOAL_KINDS.combo and goal.size < Puzzle.MIN_COMBO_GOAL then
       problems = problems .. "\nThe smallest combo is +" .. Puzzle.MIN_COMBO_GOAL .. ", got +" .. goal.size
@@ -664,8 +670,10 @@ function Puzzle:toGameMode()
   end
 
   winConditions[MatchRules.StackWinConditions.CHAINS] = self:goalCountsBySize(Puzzle.GOAL_KINDS.chain)
+  winConditions[MatchRules.StackWinConditions.CHAINS_AT_LEAST] = self:goalCountsBySize(Puzzle.GOAL_KINDS.chainAtLeast)
   winConditions[MatchRules.StackWinConditions.COMBOS] = self:goalCountsBySize(Puzzle.GOAL_KINDS.combo)
-  if winConditions[MatchRules.StackWinConditions.CHAINS] or winConditions[MatchRules.StackWinConditions.COMBOS] then
+  if winConditions[MatchRules.StackWinConditions.CHAINS] or winConditions[MatchRules.StackWinConditions.CHAINS_AT_LEAST]
+      or winConditions[MatchRules.StackWinConditions.COMBOS] then
     overConditions[MatchRules.StackOverConditions.GOALS_UNREACHABLE] = true
   elseif self:hasGoal(Puzzle.GOAL_KINDS.emptyBoard) and self.moves == 0 then
     -- with a swap limit the puzzle ends the way it always has, without one a stranded color is the only thing that can end it

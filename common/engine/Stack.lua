@@ -303,6 +303,7 @@ Stack.supportedStackWinConditions = {
   MatchRules.StackWinConditions.MATCHABLE_GARBAGE_PANELS,
   MatchRules.StackWinConditions.GARBAGE_BUFFER_EXCEEDED,
   MatchRules.StackWinConditions.CHAINS,
+  MatchRules.StackWinConditions.CHAINS_AT_LEAST,
   MatchRules.StackWinConditions.COMBOS,
   MatchRules.StackWinConditions.SCORE
 }
@@ -1664,6 +1665,35 @@ local function everySizeWasMade(needed, made)
   return true
 end
 
+-- How many entries in made have size at least minSize
+---@param made table<integer, integer> size -> how many were made
+---@param minSize integer
+---@return integer
+local function countAtLeast(made, minSize)
+  local total = 0
+  for size, count in pairs(made) do
+    if size >= minSize then
+      total = total + count
+    end
+  end
+  return total
+end
+
+-- Whether the chains made can cover every minimum-size requirement (one chain per requirement):
+-- for every asked-for threshold, at least as many chains of that size or larger must have been made
+-- as requirements of that size or larger
+---@param needed table<integer, integer> minimum size -> how many are asked for
+---@param made table<integer, integer> size -> how many were made
+---@return boolean
+local function everyMinimumSizeWasMade(needed, made)
+  for threshold in pairs(needed) do
+    if countAtLeast(made, threshold) < countAtLeast(needed, threshold) then
+      return false
+    end
+  end
+  return true
+end
+
 ---@param stackWinCondition StackWinCondition
 ---@param value integer | table<integer, integer>
 ---@return boolean
@@ -1677,6 +1707,8 @@ function Stack:meetsWinCondition(stackWinCondition, value)
     return self.panelSource.garbageGenCount > 0
   elseif stackWinCondition == MatchRules.StackWinConditions.CHAINS then
     return self:isSettled() and everySizeWasMade(value, self.tally.chains)
+  elseif stackWinCondition == MatchRules.StackWinConditions.CHAINS_AT_LEAST then
+    return self:isSettled() and everyMinimumSizeWasMade(value, self.tally.chains)
   elseif stackWinCondition == MatchRules.StackWinConditions.COMBOS then
     return self:isSettled() and everySizeWasMade(value, self.tally.combos)
   end
@@ -1750,6 +1782,12 @@ function Stack:remainingGoalNeeds()
   local panelsBeyondThreeNeeded = 0
   for size, needed in pairs(self.stackWinConditions[MatchRules.StackWinConditions.CHAINS] or NO_GOALS) do
     chainMatchesNeeded = chainMatchesNeeded + math.max(0, needed - (self.tally.chains[size] or 0)) * size
+  end
+  local atLeastNeeded = self.stackWinConditions[MatchRules.StackWinConditions.CHAINS_AT_LEAST]
+  if atLeastNeeded and not everyMinimumSizeWasMade(atLeastNeeded, self.tally.chains) then
+    for size, needed in pairs(atLeastNeeded) do
+      chainMatchesNeeded = chainMatchesNeeded + math.max(0, needed - countAtLeast(self.tally.chains, size)) * size
+    end
   end
   for size, needed in pairs(self.stackWinConditions[MatchRules.StackWinConditions.COMBOS] or NO_GOALS) do
     local missing = math.max(0, needed - (self.tally.combos[size] or 0))

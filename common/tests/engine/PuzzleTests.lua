@@ -365,6 +365,22 @@ function PuzzleTests.goalsSurviveAnEditedBoard()
   assert(table.concat(edited:getSaveData()["Puzzle Type"], ",") == "x2,+4")
 end
 
+function PuzzleTests.chainAtLeastGoalRoundTripsAndBecomesWinCondition()
+  local parsed = Puzzle.parseGoal("x5+")
+  assert(parsed and parsed.kind == Puzzle.GOAL_KINDS.chainAtLeast and parsed.size == 5)
+  assert(Puzzle.goalToFile(parsed) == "x5+")
+
+  local puzzle = Puzzle({goals = {"x5+"}, moves = 0, stack = "011010"})
+  assert(puzzle:validate())
+  assert(table.concat(puzzle:getSaveData()["Puzzle Type"], ",") == "x5+")
+  local rules = puzzle:toGameMode().matchRules
+  assert(rules.stackWinConditions["CHAINS_AT_LEAST"][5] == 1)
+  assert(rules.stackOverConditions["GOALS_UNREACHABLE"] == true)
+
+  local invalid = Puzzle({goals = {"x1+"}, stack = "011010"}):validate()
+  assert(not invalid, "minimum chain goal also starts at x2")
+end
+
 PuzzleTests.goalsAreReadFromTheirFileSpelling()
 PuzzleTests.goalsAreWrittenInTheirFileSpelling()
 PuzzleTests.aLegacyTypeBecomesItsGoals()
@@ -378,3 +394,4 @@ PuzzleTests.goalsSurviveAnEditedBoard()
 PuzzleTests.aSwapLimitThatIsNotANumberIsInvalid()
 PuzzleTests.aNegativeSwapLimitIsInvalid()
 PuzzleTests.aMovesPuzzleWithoutASwapLimitIsValid()
+PuzzleTests.chainAtLeastGoalRoundTripsAndBecomesWinCondition()

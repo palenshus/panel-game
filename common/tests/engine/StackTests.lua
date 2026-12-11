@@ -610,3 +610,27 @@ local function aChainLinkRecordsTheRowAndColumnItWasMadeAt()
 end
 
 aChainLinkRecordsTheRowAndColumnItWasMadeAt()
+
+local function aChainAtLeastGoalAcceptsEqualOrLargerChains()
+  local MatchRules = require("common.data.MatchRules")
+  local puzzle = Puzzle({goals = {"x2+"}, moves = 0, stack = "000000000000000100000200000121000212",
+                         startTiming = Puzzle.START_TIMINGS.immediately, cursorStartLeft = {row = 1, column = 3}})
+  local match, stack = startPuzzleMatch(puzzle)
+  stack.tally:addChain(1)
+  assert(not stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 1}))
+
+  stack.tally:addChain(3)
+  assert(stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 1}),
+    "a larger chain satisfies an x2+ goal")
+  assert(not stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 2}),
+    "a repeated x2+ goal still requires two separate chains")
+  assert(not stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 1, [3] = 1}),
+    "a single x3 cannot cover both x2+ and x3+")
+
+  stack.tally:addChain(2)
+  assert(stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 2}))
+  assert(stack:meetsWinCondition(MatchRules.StackWinConditions.CHAINS_AT_LEAST, {[2] = 1, [3] = 1}))
+  StackReplayTestingUtils:cleanup(match)
+end
+
+aChainAtLeastGoalAcceptsEqualOrLargerChains()

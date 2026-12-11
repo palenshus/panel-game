@@ -312,7 +312,8 @@ function ReplayV3.createFromV3Data(replayData)
 
   local winConditions = replayData.rules and replayData.rules.stackWinConditions
   if winConditions then
-    for _, bySize in ipairs({MatchRules.StackWinConditions.CHAINS, MatchRules.StackWinConditions.COMBOS}) do
+    for _, bySize in ipairs({MatchRules.StackWinConditions.CHAINS, MatchRules.StackWinConditions.CHAINS_AT_LEAST,
+                             MatchRules.StackWinConditions.COMBOS}) do
       if winConditions[bySize] then
         winConditions[bySize] = tableUtils.reassignIntegerKeysAfterJsonification(winConditions[bySize])
       end
