@@ -9,6 +9,7 @@ local inputFieldManager = require("client.src.ui.inputFieldManager")
 local RunTimeGraph = require("client.src.RunTimeGraph")
 local CustomRun = require("client.src.CustomRun")
 local GraphicsUtil = require("client.src.graphics.graphics_util")
+local RendererSetting = require("client.src.graphics.RendererSetting")
 local prof = require("common.lib.zoneProfiler")
 local ReplayV3 = require("common.data.ReplayV3")
 require("common.lib.util")
@@ -16,6 +17,7 @@ local consts = require("common.engine.consts")
 local system = require("client.src.system")
 
 local Game = require("client.src.Game")
+local SoundController = require("client.src.music.SoundController")
 -- move to load once global dependencies have been resolved
 GAME = Game()
 
@@ -72,6 +74,17 @@ end
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.focus(f)
   GAME.focused = f
+  if f then
+    -- Changing the output in the OS usually takes focus from the game, and matches skip the periodic check.
+    SoundController:followDefaultPlaybackDevice()
+  end
+end
+
+-- Intentional override
+---@diagnostic disable-next-line: duplicate-set-field
+---@param file love.File
+function love.filedropped(file)
+  GAME:onFileDropped(file)
 end
 
 -- Called every few fractions of a second to update the game
@@ -174,6 +187,12 @@ function love.mousemoved( x, y, dx, dy, istouch )
     touchHandler:drag(x, y)
   end
   inputManager:mouseMoved(x, y)
+end
+
+-- Intentional override
+---@diagnostic disable-next-line: duplicate-set-field
+function love.wheelmoved(dx, dy)
+  touchHandler:scroll(inputManager.mouse.x, inputManager.mouse.y, dx, dy)
 end
 
 -- Intentional override
@@ -314,6 +333,16 @@ function love.errorhandler(msg)
   if logger.messageBuffer then
     logger.info("config during crash: " .. table_to_string(config))
     pcall(love.filesystem.write, "crash.log", tostring(logger.messageBuffer))
+  end
+
+  -- a lost Vulkan device fails again on every frame, error screen included, so start the game again without Vulkan
+  local hasRenderer, rendererName = pcall(love.graphics.getRendererInfo)
+  local restartValue = hasRenderer and RendererSetting.fallbackRestartValue(msg, rendererName, love.restart)
+  if restartValue then
+    logger.info("Restarting without Vulkan after: " .. msg)
+    return function()
+      return "restart", restartValue
+    end
   end
   if #sanitizedMessage ~= #msg then
     table.insert(errorLines, "Invalid UTF-8 string in error message.")

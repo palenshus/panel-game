@@ -6,6 +6,7 @@ local CharacterSelectVsSelf = require("client.src.scenes.CharacterSelectVsSelf")
 local GameModes = require("common.data.GameModes")
 local GameBase = require("client.src.scenes.GameBase")
 local save = require("client.src.save")
+local InputSource = require("client.src.input.InputSource")
 
 local TrainingMenu = class(
   function (self, sceneParams)
@@ -19,8 +20,8 @@ local TrainingMenu = class(
 
 TrainingMenu.name = "TrainingMenu"
 
-local function exitMenu()
-  GAME.theme:playCancelSfx()
+local function exitMenu(backButton)
+  backButton:playCancelSfx()
   GAME.navigationStack:pop()
 end
 
@@ -78,7 +79,7 @@ function TrainingMenu:load(sceneParams)
       values = garbagePatternValues,
       selectedIndex = 1,
       onChange = function(value)
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
       end
     }
   )
@@ -112,7 +113,7 @@ end
 
 function TrainingMenu:update(dt)
   self.backgroundImg:update(dt)
-  self.menu:receiveInputs()
+  self.menu:receiveInputs(InputSource.anyPlayer, dt)
 end
 
 function TrainingMenu:draw()

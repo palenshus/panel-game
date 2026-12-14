@@ -3,6 +3,7 @@ local ui = require("client.src.ui")
 local tableUtils = require("common.lib.tableUtils")
 local class = require("common.lib.class")
 local GraphicsUtil = require("client.src.graphics.graphics_util")
+local InputSource = require("client.src.input.InputSource")
 
 -- Scene for the sound test
 local SoundTest = class(
@@ -81,7 +82,7 @@ function SoundTest:load()
       values = characterIds,
       selectedIndex = 1,
       onChange = function(value)
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
 
         local labels, values = createSfxMenuInfo(value)
         sfxStepper:setLabels(labels, values, 1)
@@ -114,7 +115,7 @@ function SoundTest:load()
       values = stageIds,
       selectedIndex = 1,
       onChange = function(value) 
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
         if playButtonGroup.value == "stage" then
           playMusic("stage", value, musicTypeButtonGroup.value)
         end
@@ -131,7 +132,7 @@ function SoundTest:load()
       values = {"normal_music", "danger_music"},
       selectedIndex = 1,
       onChange = function(group, value)
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
         if playButtonGroup.value == "character" then
           playMusic(playButtonGroup.value, characterStepper.value, value)
         elseif playButtonGroup.value == "stage" then
@@ -151,7 +152,7 @@ function SoundTest:load()
       values = {"", "character", "stage"},
       selectedIndex = 1,
       onChange = function(group, value)
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
         if value == "character" then
           playMusic(value, characterStepper.value, musicTypeButtonGroup.value)
         elseif value == "stage" then
@@ -171,7 +172,7 @@ function SoundTest:load()
       values = values,
       selectedIndex = 1,
       onChange = function(value)
-        GAME.theme:playMoveSfx()
+        self:playMoveSfx()
       end
     }
   )
@@ -215,7 +216,7 @@ function SoundTest:load()
 end
 
 function SoundTest:update(dt)
-  self.soundTestMenu:receiveInputs()
+  self.soundTestMenu:receiveInputs(InputSource.anyPlayer, dt)
   self.backgroundImg:update(dt)
 end
 

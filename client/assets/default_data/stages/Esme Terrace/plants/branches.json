@@ -1,0 +1,2543 @@
+{
+  "drawables": [
+    {
+      "id": "rosette-small-sparse-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-small-sparse-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 1.5,
+              "y": 2
+            },
+            "rotation": 2.3928,
+            "xScale": 0.5673,
+            "yScale": 0.7026
+          }
+        },
+        {
+          "id": "rosette-small-sparse-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -0.5
+            },
+            "rotation": -1.2177,
+            "xScale": -0.6463,
+            "yScale": 0.6978
+          }
+        },
+        {
+          "id": "rosette-small-sparse-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": -0.5
+            },
+            "rotation": 1.2155,
+            "xScale": 0.5666,
+            "yScale": 0.5499
+          }
+        },
+        {
+          "id": "rosette-small-sparse-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": 2
+            },
+            "rotation": -2.5473,
+            "xScale": -0.4138,
+            "yScale": 0.3628
+          }
+        },
+        {
+          "id": "rosette-small-sparse-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+          "overrides": {
+            "rotation": 0.0051,
+            "xScale": 0.5359,
+            "yScale": 0.5359
+          }
+        },
+        {
+          "id": "rosette-small-sparse-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": -3.0753,
+            "xScale": -0.3944,
+            "yScale": 0.2749
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-small-2",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-small-2 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": -1
+            },
+            "rotation": 1.0432,
+            "xScale": 0.5635,
+            "yScale": 0.6775
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -1.5,
+              "y": 2
+            },
+            "rotation": -2.4844,
+            "xScale": -0.5269,
+            "yScale": 0.6274
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+          "overrides": {
+            "position": {
+              "y": -2.5
+            },
+            "rotation": -0.0683,
+            "xScale": 0.544,
+            "yScale": 0.5775
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 1,
+              "y": 2
+            },
+            "rotation": 2.6745,
+            "xScale": 0.4912,
+            "yScale": 0.4982
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -0.5
+            },
+            "rotation": -1.495,
+            "xScale": -0.5407,
+            "yScale": 0.4441
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "rotation": 1.3224,
+            "xScale": 0.3009,
+            "yScale": 0.2204
+          }
+        },
+        {
+          "id": "rosette-small-2 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": -2.0664,
+            "xScale": -0.3564,
+            "yScale": 0.2484
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-small-dense-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-small-dense-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 1.5,
+              "y": 2
+            },
+            "rotation": 2.3928,
+            "xScale": 0.5673,
+            "yScale": 0.7026
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -0.5
+            },
+            "rotation": -1.3312,
+            "xScale": -0.6648,
+            "yScale": 0.7386
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": -1
+            },
+            "rotation": 0.9886,
+            "xScale": 0.538,
+            "yScale": 0.5288
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -0.5,
+              "y": 2
+            },
+            "rotation": -2.9934,
+            "xScale": -0.4739,
+            "yScale": 0.5109
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+          "overrides": {
+            "position": {
+              "x": -1.5,
+              "y": -2
+            },
+            "rotation": -0.8303,
+            "xScale": -0.529,
+            "yScale": 0.4989
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 0.5
+            },
+            "rotation": 1.7526,
+            "xScale": 0.5239,
+            "yScale": 0.4649
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": -2.204,
+            "xScale": -0.4004,
+            "yScale": 0.2791
+          }
+        },
+        {
+          "id": "rosette-small-dense-1 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "rotation": 0.9304,
+            "xScale": 0.4288,
+            "yScale": 0.3356
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-medium-sparse-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-medium-sparse-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2.5
+            },
+            "rotation": 2.3928,
+            "xScale": 0.5866,
+            "yScale": 0.5866
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": -0.5
+            },
+            "rotation": -1.2177,
+            "xScale": -0.5716,
+            "yScale": 0.5587
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": -1
+            },
+            "rotation": 1.2155,
+            "xScale": 0.7614,
+            "yScale": 0.7846
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -1.5,
+              "y": 2.5
+            },
+            "rotation": -2.5473,
+            "xScale": -0.569,
+            "yScale": 0.569
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "y": -3
+            },
+            "rotation": -0.1658,
+            "xScale": -0.5832,
+            "yScale": 0.5034
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "rotation": 2.5796,
+            "xScale": 0.487,
+            "yScale": 0.3667
+          }
+        },
+        {
+          "id": "rosette-medium-sparse-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+          "overrides": {
+            "rotation": -1.0308,
+            "xScale": -0.8039,
+            "yScale": 0.4823
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-medium-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-medium-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2.5
+            },
+            "rotation": 2.3928,
+            "xScale": 0.5866,
+            "yScale": 0.5866
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": -0.5
+            },
+            "rotation": -1.3312,
+            "xScale": -0.5776,
+            "yScale": 0.5702
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": 2.5,
+              "y": -1.5
+            },
+            "rotation": 0.9886,
+            "xScale": 0.6962,
+            "yScale": 0.6843
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -0.5,
+              "y": 3
+            },
+            "rotation": -2.9934,
+            "xScale": -0.6133,
+            "yScale": 0.6611
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -2.5
+            },
+            "rotation": -0.8303,
+            "xScale": -0.6845,
+            "yScale": 0.6456
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": 0.5
+            },
+            "rotation": 1.7526,
+            "xScale": 0.678,
+            "yScale": 0.6016
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": -2.204,
+            "xScale": -0.5181,
+            "yScale": 0.3611
+          }
+        },
+        {
+          "id": "rosette-medium-1 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "rotation": 0.9304,
+            "xScale": 0.555,
+            "yScale": 0.4344
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-medium-2",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-medium-2 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-lit-bow",
+          "overrides": {
+            "position": {
+              "x": 2.5,
+              "y": -1
+            },
+            "rotation": 1.0432,
+            "xScale": 0.576,
+            "yScale": 0.576
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -1.5,
+              "y": 2.5
+            },
+            "rotation": -2.5979,
+            "xScale": -0.5505,
+            "yScale": 0.5346
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -3
+            },
+            "rotation": -0.2952,
+            "xScale": -0.5057,
+            "yScale": 0.4692
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2
+            },
+            "rotation": 2.3341,
+            "xScale": 0.6581,
+            "yScale": 0.7094
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": 0.5
+            },
+            "rotation": -1.9488,
+            "xScale": -0.5834,
+            "yScale": 0.5701
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": -2
+            },
+            "rotation": 0.8353,
+            "xScale": 0.5376,
+            "yScale": 0.4641
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "rotation": 2.9078,
+            "xScale": 0.4402,
+            "yScale": 0.3314
+          }
+        },
+        {
+          "id": "rosette-medium-2 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+          "overrides": {
+            "rotation": 0.0526,
+            "xScale": 0.7094,
+            "yScale": 0.7094
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-medium-dense-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-medium-dense-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2.5
+            },
+            "rotation": 2.3928,
+            "xScale": 0.5866,
+            "yScale": 0.5866
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": -0.5
+            },
+            "rotation": -1.3312,
+            "xScale": -0.5816,
+            "yScale": 0.5776
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": 2.5,
+              "y": -1.5
+            },
+            "rotation": 0.9886,
+            "xScale": 0.7063,
+            "yScale": 0.7063
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -0.5,
+              "y": 3
+            },
+            "rotation": -2.9934,
+            "xScale": -0.6273,
+            "yScale": 0.6997
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -2.5
+            },
+            "rotation": -0.8303,
+            "xScale": -0.7063,
+            "yScale": 0.7063
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": 0.5
+            },
+            "rotation": 1.7526,
+            "xScale": 0.7063,
+            "yScale": 0.6871
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -2.5,
+              "y": 1.5
+            },
+            "rotation": -2.0519,
+            "xScale": -0.5521,
+            "yScale": 0.4841
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "rotation": 0.1887,
+            "xScale": 0.555,
+            "yScale": 0.4344
+          }
+        },
+        {
+          "id": "rosette-medium-dense-1 leaf 9",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": -2.5251,
+            "xScale": -0.5344,
+            "yScale": 0.3725
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-large-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-large-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2.5
+            },
+            "rotation": 2.3928,
+            "xScale": 0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3.5,
+              "y": -0.5
+            },
+            "rotation": -1.3312,
+            "xScale": -0.6907,
+            "yScale": 0.6888
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": -2
+            },
+            "rotation": 0.9886,
+            "xScale": 0.6881,
+            "yScale": 0.6828
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": 3.5
+            },
+            "rotation": -2.9934,
+            "xScale": -0.6017,
+            "yScale": 0.5537
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-lit-arch",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -2.5
+            },
+            "rotation": -0.8303,
+            "xScale": -0.6823,
+            "yScale": 0.6661
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+          "overrides": {
+            "position": {
+              "x": 3.5,
+              "y": 0.5
+            },
+            "rotation": 1.7526,
+            "xScale": 0.8585,
+            "yScale": 0.8825
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": 1.5
+            },
+            "rotation": -2.0519,
+            "xScale": -0.6758,
+            "yScale": 0.642
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": 1,
+              "y": -3.5
+            },
+            "rotation": 0.2827,
+            "xScale": 0.6723,
+            "yScale": 0.6263
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 9",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": 3.0163,
+            "xScale": -0.6316,
+            "yScale": 0.4402
+          }
+        },
+        {
+          "id": "rosette-large-1 leaf 10",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "rotation": -0.2143,
+            "xScale": -0.6933,
+            "yScale": 0.624
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-large-2",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-large-2 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-lit-bow",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": -1.5
+            },
+            "rotation": 1.0432,
+            "xScale": 0.6808,
+            "yScale": 0.6808
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -1.5,
+              "y": 3
+            },
+            "rotation": -2.5979,
+            "xScale": -0.6584,
+            "yScale": 0.6458
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -3.5
+            },
+            "rotation": -0.2952,
+            "xScale": -0.6126,
+            "yScale": 0.5845
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2.5,
+              "y": 2.5
+            },
+            "rotation": 2.3341,
+            "xScale": 0.6456,
+            "yScale": 0.5942
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -3.5,
+              "y": 0.5
+            },
+            "rotation": -1.9488,
+            "xScale": -0.6808,
+            "yScale": 0.6808
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": -2.5
+            },
+            "rotation": 0.8353,
+            "xScale": 0.6808,
+            "yScale": 0.6808
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 0.5,
+              "y": 3.5
+            },
+            "rotation": 2.9518,
+            "xScale": 0.6635,
+            "yScale": 0.6392
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -3
+            },
+            "rotation": -0.5756,
+            "xScale": -0.6519,
+            "yScale": 0.5627
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 9",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": 1.9636,
+            "xScale": 0.6605,
+            "yScale": 0.4604
+          }
+        },
+        {
+          "id": "rosette-large-2 leaf 10",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "rotation": -1.1562,
+            "xScale": -0.6808,
+            "yScale": 0.5329
+          }
+        }
+      ]
+    },
+    {
+      "id": "rosette-large-dense-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "rosette-large-dense-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 2,
+              "y": 2.5
+            },
+            "rotation": 2.3928,
+            "xScale": 0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3.5,
+              "y": -0.5
+            },
+            "rotation": -1.3312,
+            "xScale": -0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": 3,
+              "y": -2
+            },
+            "rotation": 0.9886,
+            "xScale": 0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-shade-arch",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": 3.5
+            },
+            "rotation": -2.9934,
+            "xScale": -0.6088,
+            "yScale": 0.5685
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-lit-arch",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -2.5
+            },
+            "rotation": -0.8303,
+            "xScale": -0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-mid-arch",
+          "overrides": {
+            "position": {
+              "x": 3.5,
+              "y": 0.5
+            },
+            "rotation": 1.7526,
+            "xScale": 0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 7",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": 1.5
+            },
+            "rotation": -2.0519,
+            "xScale": -0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 8",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": 1,
+              "y": -3.5
+            },
+            "rotation": 0.2827,
+            "xScale": 0.6933,
+            "yScale": 0.6933
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 9",
+          "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+          "overrides": {
+            "position": {
+              "x": 1,
+              "y": 3
+            },
+            "rotation": 2.8273,
+            "xScale": 0.6933,
+            "yScale": 0.6165
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 10",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "rotation": -0.9561,
+            "xScale": -0.6933,
+            "yScale": 0.624
+          }
+        },
+        {
+          "id": "rosette-large-dense-1 leaf 11",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "rotation": 2.1219,
+            "xScale": 0.6933,
+            "yScale": 0.4832
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-small-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "branch-small-1 shoot 1",
+          "position": {
+            "x": 24.5,
+            "y": -30.5
+          },
+          "children": [
+            {
+              "id": "branch-small-1 shoot 1 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+              "overrides": {
+                "rotation": 1.157,
+                "xScale": 0.4061,
+                "yScale": 0.3751
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -24.5,
+                  "y": 23
+                },
+                "rotation": 0.8534,
+                "xScale": 0.6119,
+                "yScale": 0.7612
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -8.5,
+                  "y": 9.5
+                },
+                "rotation": 0.739,
+                "xScale": 0.566,
+                "yScale": 0.4726
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": 0.6551,
+                "xScale": 0.5201,
+                "yScale": 0.4322
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 7.5,
+                  "y": -9.5
+                },
+                "rotation": 0.5787,
+                "xScale": 0.4742,
+                "yScale": 0.3918
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 stem 5",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 13,
+                  "y": -18.5
+                },
+                "rotation": 0.5078,
+                "xScale": 0.4283,
+                "yScale": 0.3731
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+              "overrides": {
+                "position": {
+                  "x": -8.5,
+                  "y": 9.5
+                },
+                "rotation": 0.5409,
+                "xScale": 0.5467,
+                "yScale": 0.6544
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+              "overrides": {
+                "position": {
+                  "x": 7.5,
+                  "y": -9.5
+                },
+                "rotation": 0.1095,
+                "xScale": 0.6392,
+                "yScale": 0.6392
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+              "overrides": {
+                "position": {
+                  "x": 13,
+                  "y": -18.5
+                },
+                "rotation": 0.8951,
+                "xScale": 0.4098,
+                "yScale": 0.6148
+              }
+            },
+            {
+              "id": "branch-small-1 shoot 1 leaf 5",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": 18,
+                  "y": -27.5
+                },
+                "rotation": 0.3558,
+                "xScale": 0.2755,
+                "yScale": 0.3593
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-small-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "y": -23
+            },
+            "rotation": -1.1231,
+            "xScale": -0.6369,
+            "yScale": 0.6616
+          }
+        },
+        {
+          "id": "branch-small-1 stem 1",
+          "ref": "plants/stems.json#stem-short-thick",
+          "overrides": {
+            "rotation": 0.0281,
+            "xScale": 0.7692,
+            "yScale": 0.7692
+          }
+        },
+        {
+          "id": "branch-small-1 stem 2",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "y": -7.5
+            },
+            "rotation": -0.0102,
+            "xScale": 0.7231,
+            "yScale": 0.6165
+          }
+        },
+        {
+          "id": "branch-small-1 stem 3",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "y": -23
+            },
+            "rotation": -0.0602,
+            "xScale": 0.6769,
+            "yScale": 0.5777
+          }
+        },
+        {
+          "id": "branch-small-1 stem 4",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -37.5
+            },
+            "rotation": -0.1069,
+            "xScale": 0.6308,
+            "yScale": 0.539
+          }
+        },
+        {
+          "id": "branch-small-1 stem 5",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -2.5,
+              "y": -51
+            },
+            "rotation": -0.1504,
+            "xScale": 0.7441,
+            "yScale": 0.4605
+          }
+        },
+        {
+          "id": "branch-small-1 stem 6",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -4,
+              "y": -63.5
+            },
+            "rotation": -0.1913,
+            "xScale": 0.6853,
+            "yScale": 0.4386
+          }
+        },
+        {
+          "id": "branch-small-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -37.5
+            },
+            "rotation": 0.4667,
+            "xScale": 0.4402,
+            "yScale": 0.58
+          }
+        },
+        {
+          "id": "branch-small-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": -2.5,
+              "y": -51
+            },
+            "rotation": -0.679,
+            "xScale": -0.6914,
+            "yScale": 0.6914
+          }
+        },
+        {
+          "id": "branch-small-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "position": {
+              "x": -4,
+              "y": -63.5
+            },
+            "rotation": 0.2289,
+            "xScale": 0.4758,
+            "yScale": 0.7137
+          }
+        },
+        {
+          "id": "branch-small-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": -6.5,
+              "y": -75.5
+            },
+            "rotation": -0.285,
+            "xScale": -0.4687,
+            "yScale": 0.4687
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-small-2",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "branch-small-2 shoot 1",
+          "position": {
+            "x": -27,
+            "y": -30
+          },
+          "children": [
+            {
+              "id": "branch-small-2 shoot 1 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+              "overrides": {
+                "rotation": -1.3227,
+                "xScale": -0.3476,
+                "yScale": 0.3172
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 26,
+                  "y": 22.5
+                },
+                "rotation": -0.8944,
+                "xScale": 0.6119,
+                "yScale": 0.7692
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 9.5,
+                  "y": 9.5
+                },
+                "rotation": -0.775,
+                "xScale": 0.566,
+                "yScale": 0.483
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": -0.6868,
+                "xScale": 0.5201,
+                "yScale": 0.4417
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -7.5,
+                  "y": -9.5
+                },
+                "rotation": -0.6066,
+                "xScale": 0.4742,
+                "yScale": 0.4004
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 stem 5",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -14,
+                  "y": -18.5
+                },
+                "rotation": -0.532,
+                "xScale": 0.4283,
+                "yScale": 0.3813
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-bow",
+              "overrides": {
+                "position": {
+                  "x": 9.5,
+                  "y": 9.5
+                },
+                "rotation": -0.3651,
+                "xScale": -0.5895,
+                "yScale": 0.6343
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+              "overrides": {
+                "position": {
+                  "x": -7.5,
+                  "y": -9.5
+                },
+                "rotation": -0.2341,
+                "xScale": -0.4194,
+                "yScale": 0.6991
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": -14,
+                  "y": -18.5
+                },
+                "rotation": -0.8238,
+                "xScale": -0.4675,
+                "yScale": 0.6098
+              }
+            },
+            {
+              "id": "branch-small-2 shoot 1 leaf 5",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+              "overrides": {
+                "position": {
+                  "x": -19,
+                  "y": -27.5
+                },
+                "rotation": -0.6754,
+                "xScale": -0.2951,
+                "yScale": 0.4919
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-small-2 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": -23
+            },
+            "rotation": 0.7884,
+            "xScale": 0.6611,
+            "yScale": 0.6488
+          }
+        },
+        {
+          "id": "branch-small-2 stem 1",
+          "ref": "plants/stems.json#stem-short-thick",
+          "overrides": {
+            "rotation": -0.1635,
+            "xScale": 0.7692,
+            "yScale": 0.7692
+          }
+        },
+        {
+          "id": "branch-small-2 stem 2",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -7.5
+            },
+            "rotation": -0.1252,
+            "xScale": 0.7231,
+            "yScale": 0.6165
+          }
+        },
+        {
+          "id": "branch-small-2 stem 3",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -3,
+              "y": -23
+            },
+            "rotation": -0.0752,
+            "xScale": 0.6769,
+            "yScale": 0.5777
+          }
+        },
+        {
+          "id": "branch-small-2 stem 4",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -37.5
+            },
+            "rotation": -0.0284,
+            "xScale": 0.6308,
+            "yScale": 0.539
+          }
+        },
+        {
+          "id": "branch-small-2 stem 5",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -51
+            },
+            "rotation": 0.0151,
+            "xScale": 0.7441,
+            "yScale": 0.4605
+          }
+        },
+        {
+          "id": "branch-small-2 stem 6",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -63.5
+            },
+            "rotation": 0.056,
+            "xScale": 0.6853,
+            "yScale": 0.4386
+          }
+        },
+        {
+          "id": "branch-small-2 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -37.5
+            },
+            "rotation": -0.7417,
+            "xScale": -0.3878,
+            "yScale": 0.4734
+          }
+        },
+        {
+          "id": "branch-small-2 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -51
+            },
+            "rotation": 0.2157,
+            "xScale": 0.3876,
+            "yScale": 0.5814
+          }
+        },
+        {
+          "id": "branch-small-2 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -63.5
+            },
+            "rotation": -0.4446,
+            "xScale": -0.7489,
+            "yScale": 0.7488
+          }
+        },
+        {
+          "id": "branch-small-2 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "position": {
+              "x": -4,
+              "y": -75.5
+            },
+            "rotation": -0.0811,
+            "xScale": 0.29,
+            "yScale": 0.435
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-small-dense-1",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "branch-small-dense-1 shoot 1",
+          "position": {
+            "x": 18.5,
+            "y": -31.5
+          },
+          "children": [
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+              "overrides": {
+                "rotation": 1.5131,
+                "xScale": 0.4582,
+                "yScale": 0.4621
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -18.5,
+                  "y": 24
+                },
+                "rotation": 0.6811,
+                "xScale": 0.6119,
+                "yScale": 0.682
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -6.5,
+                  "y": 9.5
+                },
+                "rotation": 0.605,
+                "xScale": 0.5752,
+                "yScale": 0.4187
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": 0.5489,
+                "xScale": 0.5385,
+                "yScale": 0.3924
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 5.5,
+                  "y": -9
+                },
+                "rotation": 0.4964,
+                "xScale": 0.5017,
+                "yScale": 0.3661
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 5",
+              "ref": "plants/stems.json#stem-short-thin",
+              "overrides": {
+                "position": {
+                  "x": 10.5,
+                  "y": -18
+                },
+                "rotation": 0.4476,
+                "xScale": 1.2013,
+                "yScale": 1.2013
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 stem 6",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 14.5,
+                  "y": -26.5
+                },
+                "rotation": 0.3977,
+                "xScale": 0.4283,
+                "yScale": 0.3807
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+              "overrides": {
+                "position": {
+                  "x": -6.5,
+                  "y": 9.5
+                },
+                "rotation": 0.4308,
+                "xScale": 0.5469,
+                "yScale": 0.6677
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-lit-arch",
+              "overrides": {
+                "position": {
+                  "x": 5.5,
+                  "y": -9
+                },
+                "rotation": 0.4684,
+                "xScale": 0.4052,
+                "yScale": 0.485
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+              "overrides": {
+                "position": {
+                  "x": 10.5,
+                  "y": -18
+                },
+                "rotation": 0.877,
+                "xScale": 0.401,
+                "yScale": 0.6015
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 5",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+              "overrides": {
+                "position": {
+                  "x": 14.5,
+                  "y": -26.5
+                },
+                "rotation": -0.0316,
+                "xScale": 0.3914,
+                "yScale": 0.5871
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 1 leaf 6",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+              "overrides": {
+                "position": {
+                  "x": 18.5,
+                  "y": -36
+                },
+                "rotation": 0.3943,
+                "xScale": 0.2517,
+                "yScale": 0.3776
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-small-dense-1 shoot 2",
+          "position": {
+            "x": -25.5,
+            "y": -41.5
+          },
+          "children": [
+            {
+              "id": "branch-small-dense-1 shoot 2 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-small-mid-arch",
+              "overrides": {
+                "rotation": -0.6275,
+                "xScale": -0.4669,
+                "yScale": 0.4169
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 25.5,
+                  "y": 20.5
+                },
+                "rotation": -0.9453,
+                "xScale": 0.6119,
+                "yScale": 0.7479
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 9,
+                  "y": 8.5
+                },
+                "rotation": -0.8203,
+                "xScale": 0.566,
+                "yScale": 0.4472
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": -0.7308,
+                "xScale": 0.5201,
+                "yScale": 0.4089
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -7.5,
+                  "y": -8
+                },
+                "rotation": -0.6493,
+                "xScale": 0.4742,
+                "yScale": 0.3707
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 stem 5",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -13.5,
+                  "y": -16
+                },
+                "rotation": -0.5671,
+                "xScale": 0.4283,
+                "yScale": 0.4153
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+              "overrides": {
+                "position": {
+                  "x": 9,
+                  "y": 8.5
+                },
+                "rotation": -2.1941,
+                "xScale": -0.5703,
+                "yScale": 0.7172
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+              "overrides": {
+                "position": {
+                  "x": -7.5,
+                  "y": -8
+                },
+                "rotation": -1.1085,
+                "xScale": -0.7481,
+                "yScale": 0.7481
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+              "overrides": {
+                "position": {
+                  "x": -13.5,
+                  "y": -16
+                },
+                "rotation": -0.1541,
+                "xScale": 0.5372,
+                "yScale": 0.8953
+              }
+            },
+            {
+              "id": "branch-small-dense-1 shoot 2 leaf 5",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+              "overrides": {
+                "position": {
+                  "x": -19.5,
+                  "y": -26
+                },
+                "rotation": -0.5777,
+                "xScale": -0.3214,
+                "yScale": 0.5357
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-small-dense-1 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -46
+            },
+            "rotation": -0.9429,
+            "xScale": -0.5845,
+            "yScale": 0.5036
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 1",
+          "ref": "plants/stems.json#stem-short-thick",
+          "overrides": {
+            "rotation": 0.0299,
+            "xScale": 0.7692,
+            "yScale": 0.7692
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 2",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "y": -7.5
+            },
+            "rotation": 0.0001,
+            "xScale": 0.7363,
+            "yScale": 0.535
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 3",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "y": -21
+            },
+            "rotation": -0.0373,
+            "xScale": 0.7033,
+            "yScale": 0.513
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 4",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -0.5,
+              "y": -34
+            },
+            "rotation": -0.0732,
+            "xScale": 0.6703,
+            "yScale": 0.4911
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 5",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -1,
+              "y": -46
+            },
+            "rotation": -0.1076,
+            "xScale": 0.6374,
+            "yScale": 0.4692
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 6",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -2.5,
+              "y": -58
+            },
+            "rotation": -0.1403,
+            "xScale": 0.7692,
+            "yScale": 0.4117
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 7",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -4,
+              "y": -69
+            },
+            "rotation": -0.1715,
+            "xScale": 0.7273,
+            "yScale": 0.3915
+          }
+        },
+        {
+          "id": "branch-small-dense-1 stem 8",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -6,
+              "y": -79.5
+            },
+            "rotation": -0.2038,
+            "xScale": 0.6853,
+            "yScale": 0.4386
+          }
+        },
+        {
+          "id": "branch-small-dense-1 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -0.5,
+              "y": -34
+            },
+            "rotation": 0.6874,
+            "xScale": 0.5503,
+            "yScale": 0.725
+          }
+        },
+        {
+          "id": "branch-small-dense-1 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -2.5,
+              "y": -58
+            },
+            "rotation": 0.5416,
+            "xScale": 0.4133,
+            "yScale": 0.5046
+          }
+        },
+        {
+          "id": "branch-small-dense-1 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+          "overrides": {
+            "position": {
+              "x": -4,
+              "y": -69
+            },
+            "rotation": -0.58,
+            "xScale": -0.425,
+            "yScale": 0.6375
+          }
+        },
+        {
+          "id": "branch-small-dense-1 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -6,
+              "y": -79.5
+            },
+            "rotation": 0.141,
+            "xScale": 0.4854,
+            "yScale": 0.6332
+          }
+        },
+        {
+          "id": "branch-small-dense-1 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -8.5,
+              "y": -91.5
+            },
+            "rotation": -0.3307,
+            "xScale": -0.3238,
+            "yScale": 0.4224
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-medium-2",
+      "templateOnly": true,
+      "children": [
+        {
+          "id": "branch-medium-2 shoot 1",
+          "position": {
+            "x": -33.5,
+            "y": -40
+          },
+          "children": [
+            {
+              "id": "branch-medium-2 shoot 1 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-small-shade-arch",
+              "overrides": {
+                "rotation": -1.4747,
+                "xScale": -0.4463,
+                "yScale": 0.4696
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 31.5,
+                  "y": 29
+                },
+                "rotation": -0.8705,
+                "xScale": 0.6119,
+                "yScale": 0.4936
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 21.5,
+                  "y": 20.5
+                },
+                "rotation": -0.8705,
+                "xScale": 0.6119,
+                "yScale": 0.4936
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 11,
+                  "y": 11.5
+                },
+                "rotation": -0.7519,
+                "xScale": 0.566,
+                "yScale": 0.5858
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": -0.6673,
+                "xScale": 0.5201,
+                "yScale": 0.5357
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 5",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -9,
+                  "y": -11.5
+                },
+                "rotation": -0.5902,
+                "xScale": 0.4742,
+                "yScale": 0.4856
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 stem 6",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": -16.5,
+                  "y": -22.5
+                },
+                "rotation": -0.5187,
+                "xScale": 0.4283,
+                "yScale": 0.4625
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-lit-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": 11,
+                  "y": 11.5
+                },
+                "rotation": -0.458,
+                "xScale": -0.7692,
+                "yScale": 0.7692
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-bow",
+              "overrides": {
+                "position": {
+                  "x": -9,
+                  "y": -11.5
+                },
+                "rotation": -0.144,
+                "xScale": 0.5128,
+                "yScale": 0.7692
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": -16.5,
+                  "y": -22.5
+                },
+                "rotation": -0.8255,
+                "xScale": -0.503,
+                "yScale": 0.6562
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 1 leaf 5",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": -22.5,
+                  "y": -33.5
+                },
+                "rotation": -0.4871,
+                "xScale": -0.3415,
+                "yScale": 0.4455
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-medium-2 shoot 2",
+          "position": {
+            "x": -4.5,
+            "y": -30
+          },
+          "children": [
+            {
+              "id": "branch-medium-2 shoot 2 stem 1",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "rotation": 0.595,
+                "xScale": 0.6119,
+                "yScale": 0.5755
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 stem 2",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 9,
+                  "y": -13
+                },
+                "rotation": 0.595,
+                "xScale": 0.6119,
+                "yScale": 0.5755
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 stem 3",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 17.5,
+                  "y": -26
+                },
+                "rotation": 0.493,
+                "xScale": 0.5507,
+                "yScale": 0.597
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 stem 4",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 25.5,
+                  "y": -40.5
+                },
+                "rotation": 0.428,
+                "xScale": 0.4895,
+                "yScale": 0.517
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 stem 5",
+              "ref": "plants/stems.json#stem-long-thin",
+              "overrides": {
+                "position": {
+                  "x": 31.5,
+                  "y": -53.5
+                },
+                "rotation": 0.3691,
+                "xScale": 0.4283,
+                "yScale": 0.4924
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 leaf 1",
+              "ref": "plants/leaves.json#leaf-broad-lit-gloss-bow",
+              "overrides": {
+                "position": {
+                  "x": 17.5,
+                  "y": -26
+                },
+                "rotation": 0.097,
+                "xScale": 0.6248,
+                "yScale": 0.6598
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 leaf 2",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": 25.5,
+                  "y": -40.5
+                },
+                "rotation": 0.727,
+                "xScale": 0.5546,
+                "yScale": 0.7235
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 leaf 3",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+              "overrides": {
+                "position": {
+                  "x": 31.5,
+                  "y": -53.5
+                },
+                "rotation": -0.1136,
+                "xScale": 0.5897,
+                "yScale": 0.7692
+              }
+            },
+            {
+              "id": "branch-medium-2 shoot 2 leaf 4",
+              "ref": "plants/leaves.json#leaf-broad-small-sun-arch",
+              "overrides": {
+                "position": {
+                  "x": 36,
+                  "y": -66
+                },
+                "rotation": 0.4087,
+                "xScale": 0.381,
+                "yScale": 0.635
+              }
+            }
+          ]
+        },
+        {
+          "id": "branch-medium-2 leaf 1",
+          "ref": "plants/leaves.json#leaf-broad-small-mid-bow",
+          "overrides": {
+            "position": {
+              "x": -7.5,
+              "y": -66.5
+            },
+            "rotation": 0.6747,
+            "xScale": 0.6891,
+            "yScale": 0.5897
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 1",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "rotation": -0.1651,
+            "xScale": 0.7692,
+            "yScale": 0.4368
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 2",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -2,
+              "y": -11
+            },
+            "rotation": -0.1351,
+            "xScale": 0.7363,
+            "yScale": 0.7692
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 3",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -4.5,
+              "y": -30
+            },
+            "rotation": -0.0977,
+            "xScale": 0.7033,
+            "yScale": 0.7377
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 4",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -6,
+              "y": -48.5
+            },
+            "rotation": -0.0619,
+            "xScale": 0.6703,
+            "yScale": 0.7061
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 5",
+          "ref": "plants/stems.json#stem-long-thick",
+          "overrides": {
+            "position": {
+              "x": -7.5,
+              "y": -66.5
+            },
+            "rotation": -0.0276,
+            "xScale": 0.6374,
+            "yScale": 0.6746
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 6",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -8,
+              "y": -83.5
+            },
+            "rotation": 0.0051,
+            "xScale": 0.7692,
+            "yScale": 0.5919
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 7",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -7.5,
+              "y": -99.5
+            },
+            "rotation": 0.0363,
+            "xScale": 0.7273,
+            "yScale": 0.5629
+          }
+        },
+        {
+          "id": "branch-medium-2 stem 8",
+          "ref": "plants/stems.json#stem-long-thin",
+          "overrides": {
+            "position": {
+              "x": -7,
+              "y": -115
+            },
+            "rotation": 0.0659,
+            "xScale": 0.6853,
+            "yScale": 0.5361
+          }
+        },
+        {
+          "id": "branch-medium-2 leaf 2",
+          "ref": "plants/leaves.json#leaf-broad-lit-bow",
+          "overrides": {
+            "position": {
+              "x": -6,
+              "y": -48.5
+            },
+            "rotation": -0.9621,
+            "xScale": -0.468,
+            "yScale": 0.4752
+          }
+        },
+        {
+          "id": "branch-medium-2 leaf 3",
+          "ref": "plants/leaves.json#leaf-broad-small-lit-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": -8,
+              "y": -83.5
+            },
+            "rotation": -0.7825,
+            "xScale": -0.5857,
+            "yScale": 0.6303
+          }
+        },
+        {
+          "id": "branch-medium-2 leaf 4",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-bow",
+          "overrides": {
+            "position": {
+              "x": -7.5,
+              "y": -99.5
+            },
+            "rotation": 0.4743,
+            "xScale": 0.7692,
+            "yScale": 0.7692
+          }
+        },
+        {
+          "id": "branch-medium-2 leaf 5",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -7,
+              "y": -115
+            },
+            "rotation": -0.2675,
+            "xScale": -0.5876,
+            "yScale": 0.7665
+          }
+        },
+        {
+          "id": "branch-medium-2 leaf 6",
+          "ref": "plants/leaves.json#leaf-broad-small-sun-gloss-arch",
+          "overrides": {
+            "position": {
+              "x": -6,
+              "y": -129.5
+            },
+            "rotation": 0.1241,
+            "xScale": 0.3958,
+            "yScale": 0.5163
+          }
+        }
+      ]
+    }
+  ]
+}

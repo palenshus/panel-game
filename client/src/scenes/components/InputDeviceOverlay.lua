@@ -9,7 +9,7 @@ local inputManager = require("client.src.inputManager")
 local GraphicsUtil = require("client.src.graphics.graphics_util")
 local consts = require("common.engine.consts")
 local logger = require("common.lib.logger")
-local directsFocus = require("client.src.ui.FocusDirector")
+local InputSource = require("client.src.input.InputSource")
 
 local HOLD_THRESHOLD = 0.25
 local AUTO_CLOSE_DELAY = 0.25
@@ -68,7 +68,6 @@ function(self, options)
   self.height = consts.CANVAS_HEIGHT
   self:setVisibility(false)
 
-  directsFocus(self)
   self:buildUi()
 end, UiElement, "InputDeviceOverlay")
 
@@ -229,7 +228,7 @@ function InputDeviceOverlay:assignDevice(inputConfig, targetPlayer)
     targetPlayer:restrictInputs(inputConfig)
   end
 
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   self:updatePlayerSlots()
 
   -- Trigger pop animation on the slot that was just assigned
@@ -457,7 +456,7 @@ function InputDeviceOverlay:updateSelf(dt)
 
   self:updateTouchHold(dt)
 
-  self:receiveInputs(GAME.input, dt)
+  self:receiveInputs(InputSource.anyPlayer, dt)
 
   -- Handle auto-close timer
   if self.autoCloseTimer > 0 and not self:isAnyButtonCurrentlyPressed() then
@@ -481,6 +480,26 @@ function InputDeviceOverlay:openInputDeviceOverlayIfNeeded()
   if not self:allPlayersAssigned() then
     self:open()
   end
+end
+
+-- Opens the overlay with every assignment released when a device no local player has is used,
+-- for scenes where only a player's own device does anything
+function InputDeviceOverlay:openIfUnassignedDeviceUsed()
+  if self.active then
+    return
+  end
+
+  if inputManager:checkForUnassignedConfigurationInputs(self.players) then
+    self:openWithAssignmentsReleased()
+  end
+end
+
+-- Releases every local player's input device and opens the overlay to pick them again
+function InputDeviceOverlay:openWithAssignmentsReleased()
+  for _, player in ipairs(self.players) do
+    player:unrestrictInputs()
+  end
+  self:open()
 end
 
 function InputDeviceOverlay:drawSelf()
@@ -513,7 +532,6 @@ function InputDeviceOverlay:close()
   self:setVisibility(false)
   self:clearTouchTarget()
   self.autoCloseTimer = 0
-  self:setFocus(nil)
 
   if self.onClose then
     self.onClose()
@@ -527,7 +545,7 @@ end
 
 -- Handles back button press - closes overlay and invokes cancel callback
 function InputDeviceOverlay:onBackPressed()
-  GAME.theme:playCancelSfx()
+  self:playCancelSfx()
   self:close()
   if self.onCancel then
     self.onCancel()
@@ -548,7 +566,8 @@ function InputDeviceOverlay:onRelease()
   end
 end
 
-function InputDeviceOverlay:receiveInputs(input, dt)
+function InputDeviceOverlay:receiveInputsSelf(inputSource, dt)
+  local input = inputSource:getInputs()
   if input.isDown["MenuEsc"] then
     self.escapeHoldTime = self.escapeHoldTime + dt
   elseif input.isPressed["MenuEsc"] and self.escapeHoldTime > 0 then

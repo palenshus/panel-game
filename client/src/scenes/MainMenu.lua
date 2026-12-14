@@ -3,6 +3,8 @@ local consts = require("common.engine.consts")
 local ui = require("client.src.ui")
 local GraphicsUtil = require("client.src.graphics.graphics_util")
 local class = require("common.lib.class")
+local SceneAnimation = require("client.src.graphics.SceneAnimation")
+local Theme = require("client.src.mods.Theme")
 local GameModes = require("common.data.GameModes")
 local DebugSettings = require("client.src.debug.DebugSettings")
 local EndlessMenu = require("client.src.scenes.EndlessMenu")
@@ -25,9 +27,11 @@ local TimeAttackGame = require("client.src.scenes.TimeAttackGame")
 local EndlessGame = require("client.src.scenes.EndlessGame")
 local VsSelfGame = require("client.src.scenes.VsSelfGame")
 local PuzzleGame = require("client.src.scenes.PuzzleGame")
+local InputSource = require("client.src.input.InputSource")
 
--- Scene for the main menu
+-- Scene for the main menu, drawing the theme's main menu scene, or its main menu image when it has none
 local MainMenu = class(function(self, sceneParams)
+  self.sceneAnimation = SceneAnimation(Theme.MAIN_MENU_SCENE_FILE, nil, themes[config.theme].images.bg_main)
   self.music = "main"
   self.menu = self:createMainMenu()
   self.uiRoot:addChild(self.menu)
@@ -35,25 +39,30 @@ end, Scene)
 
 MainMenu.name = "MainMenu"
 
-local function switchToScene(scene, transition)
-  GAME.theme:playValidationSfx()
+function MainMenu:switchToScene(scene, transition)
+  self:playValidationSfx()
   GAME.navigationStack:push(scene, transition)
 end
 
 -- the server refuses names that break its rules so ask for a new one first instead of letting the login fail
-local function switchToLobby(lobbyParams)
+function MainMenu:switchToLobby(lobbyParams)
   if not playerName.validate(config.name) then
-    switchToScene(SetNameMenu({
+    self:switchToScene(SetNameMenu({
       onNameSet = function()
         GAME.navigationStack:replace(Lobby(lobbyParams))
       end
     }))
   else
-    switchToScene(Lobby(lobbyParams))
+    self:switchToScene(Lobby(lobbyParams))
   end
 end
 
+-- The options may have switched the theme while the main menu waited under them, so it draws the new theme's scene or image
 function MainMenu:refresh()
+  self.sceneAnimation.fallbackImage = themes[config.theme].images.bg_main
+  if self.sceneAnimation:isStale() then
+    self.sceneAnimation:load()
+  end
   if self.menu then
     self.menu:detach()
     self.menu = nil
@@ -68,53 +77,53 @@ function MainMenu:createMainMenu()
   local menuItems = {ui.MenuItem.createButtonMenuItem("mm_1_endless", nil, nil, function()
       GAME.battleRoom = BattleRoom.createLocalFromGameMode(GameModes.getPreset(GameModes.IDs.ONE_PLAYER_ENDLESS), EndlessGame)
       if GAME.battleRoom then
-        switchToScene(EndlessMenu({battleRoom = GAME.battleRoom}))
+        self:switchToScene(EndlessMenu({battleRoom = GAME.battleRoom}))
       end
     end),
     ui.MenuItem.createButtonMenuItem("mm_1_puzzle", nil, nil, function()
       GAME.battleRoom = BattleRoom.createLocalFromGameMode(GameModes.getPreset(GameModes.IDs.ONE_PLAYER_PUZZLE), PuzzleGame)
       if GAME.battleRoom then
-        switchToScene(PuzzleMenu({battleRoom = GAME.battleRoom}))
+        self:switchToScene(PuzzleMenu({battleRoom = GAME.battleRoom}))
       end
     end),
     ui.MenuItem.createButtonMenuItem("mm_1_time", nil, nil, function()
       GAME.battleRoom = BattleRoom.createLocalFromGameMode(GameModes.getPreset(GameModes.IDs.ONE_PLAYER_TIME_ATTACK), TimeAttackGame)
       if GAME.battleRoom then
-        switchToScene(TimeAttackMenu({battleRoom = GAME.battleRoom}))
+        self:switchToScene(TimeAttackMenu({battleRoom = GAME.battleRoom}))
       end
     end),
     ui.MenuItem.createButtonMenuItem("mm_1_vs", nil, nil, function()
       GAME.battleRoom = BattleRoom.createLocalFromGameMode(GameModes.getPreset(GameModes.IDs.ONE_PLAYER_VS_SELF), VsSelfGame)
       if GAME.battleRoom then
-        switchToScene(CharacterSelectVsSelf({battleRoom = GAME.battleRoom}))
+        self:switchToScene(CharacterSelectVsSelf({battleRoom = GAME.battleRoom}))
       end
     end),
     ui.MenuItem.createButtonMenuItem("mm_1_training", nil, nil, function()
-      switchToScene(TrainingMenu())
+      self:switchToScene(TrainingMenu())
     end),
     ui.MenuItem.createButtonMenuItem("mm_1_challenge_mode", nil, nil, function()
-      switchToScene(ChallengeModeMenu())
+      self:switchToScene(ChallengeModeMenu())
     end),
     ui.MenuItem.createButtonMenuItem("mm_2_vs_online", {""}, nil, function()
-      switchToLobby({serverIp = "panelattack.com"})
+      self:switchToLobby({serverIp = "panelattack.com"})
     end),
     ui.MenuItem.createButtonMenuItem("mm_2_vs_local", nil, nil, function()
-      switchToScene(LocalGameModeSelectionScene())
+      self:switchToScene(LocalGameModeSelectionScene())
     end),
     ui.MenuItem.createButtonMenuItem("mm_replay_browser", nil, nil, function()
-      switchToScene(ReplayBrowser())
+      self:switchToScene(ReplayBrowser())
     end),
     ui.MenuItem.createButtonMenuItem("mm_configure", nil, nil, function()
-      switchToScene(InputConfigMenu())
+      self:switchToScene(InputConfigMenu())
     end),
     ui.MenuItem.createButtonMenuItem("mm_set_name", nil, nil, function()
-      switchToScene(SetNameMenu())
+      self:switchToScene(SetNameMenu())
     end),
     ui.MenuItem.createButtonMenuItem("mm_options", nil, nil, function()
-      switchToScene(OptionsMenu())
+      self:switchToScene(OptionsMenu())
     end),
     ui.MenuItem.createButtonMenuItem("mm_fullscreen", {"\n(Alt+Enter)"}, nil, function()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
       GAME:toggleFullscreen()
     end),
     ui.MenuItem.createButtonMenuItem("mm_quit", nil, nil, function() love.event.quit() end )
@@ -122,8 +131,8 @@ function MainMenu:createMainMenu()
 
   local menu = ui.Menu.createCenteredMenu(menuItems)
 
-  local debugMenuItems = {ui.MenuItem.createButtonMenuItem("Beta Server", nil, false, function() switchToLobby({serverIp = "betaserver.panelattack.com", serverPort = 59569}) end),
-                          ui.MenuItem.createButtonMenuItem("Localhost Server", nil, false, function() switchToLobby({serverIp = "Localhost"}) end)
+  local debugMenuItems = {ui.MenuItem.createButtonMenuItem("Beta Server", nil, false, function() self:switchToLobby({serverIp = "betaserver.panelattack.com", serverPort = 59569}) end),
+                          ui.MenuItem.createButtonMenuItem("Localhost Server", nil, false, function() self:switchToLobby({serverIp = "Localhost"}) end)
                         }
 
   local function addDebugMenuItems()
@@ -133,8 +142,8 @@ function MainMenu:createMainMenu()
       end
     end
     if DebugSettings.showDesignHelper() then
-      menu:addMenuItem(#menu.menuItems, ui.MenuItem.createButtonMenuItem("Design Helper", nil, nil, function()
-          switchToScene(DesignHelper())
+      menu:addMenuItem(#menu.menuItems, ui.MenuItem.createButtonMenuItem("Design Helper", nil, false, function()
+          self:switchToScene(DesignHelper())
         end))
     end
   end
@@ -171,14 +180,13 @@ function MainMenu:checkForUpdates()
 end
 
 function MainMenu:updateSelf(dt)
-  GAME.theme.images.bg_main:update(dt)
-  self.menu:receiveInputs(GAME.input, dt)
+  self.menu:receiveInputs(InputSource.anyPlayer, dt)
 
   self:checkForUpdates()
 end
 
 function MainMenu:drawSelf()
-  GAME.theme.images.bg_main:draw()
+  self.sceneAnimation:draw()
   local fontHeight = GraphicsUtil.getGlobalFont():getHeight()
   local infoYPosition = 705 - fontHeight / 2
 

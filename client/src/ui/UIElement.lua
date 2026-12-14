@@ -12,7 +12,8 @@ local logger = require("common.lib.logger")
 ---@field vAlign ("top" | "center" | "bottom") determines the vertical alignment relative to the parent
 ---@field hFill boolean if the element's width should fill out the entire parent's width
 ---@field vFill boolean if the element's height should fill out the entire parent's height
----@field isVisible boolean if the element is currently visible for rendering (also disables touch interaction)
+---@field isVisible boolean the element's own switch for being drawn, updated and touched; it stays true while a parent is
+--- hidden, such as the root of a scene the navigation stack does not draw, so ask isOnScreen whether the element is shown
 ---@field isEnabled boolean if the element is currently eligible for touch interaction
 ---@field parent UiElement the element's parent it is getting position relative to via its properties
 ---@field children UiElement[] the element's children that get positioned relative to it
@@ -21,6 +22,11 @@ local logger = require("common.lib.logger")
 ---@field onDrag function? touch callback for when the mouse touching the element is dragged across the screen
 ---@field onRelease function? touch callback for when the mouse touching the element is released
 ---@field onHold function? touch callback for when a touch is held on the element for a longer duration
+---@field isFocusable boolean true if selecting this element focuses it (see setFocusable)
+---@field focusedChild table<InputSource, UiElement> per input source, the element this one has handed its inputs to
+---@field focusCallbacks table<InputSource, function?> per input source, what to run when the focused child gives its focus back
+---@field focusedBy table<InputSource, true> the input sources that currently have this element focused
+---@field yielded table<InputSource, true> the input sources this element has given focus back for, until the focusing parent takes it
 ---@field [any] any
 
 ---@class UiElementOptions
@@ -72,6 +78,12 @@ local UIElement = class(
     self.parent = options.parent
     -- list of children elements
     self.children = options.children or {}
+
+    self.isFocusable = false
+    self.focusedChild = {}
+    self.focusCallbacks = {}
+    self.focusedBy = {}
+    self.yielded = {}
 
     self.id = uniqueId
     uniqueId = uniqueId + 1
@@ -138,6 +150,49 @@ function UIElement:getScreenPos()
   return x + self.x + xOffset, y + self.y + yOffset
 end
 
+---@return UiElement # the element at the top of this element's tree
+function UIElement:getRoot()
+  local root = self
+  while root.parent do
+    root = root.parent
+  end
+  return root
+end
+
+-- Returns whether the element is shown right now: it and every parent up to its root are visible. The navigation stack
+-- hides the root of every scene it does not draw, so an element of a scene under another one is not on screen.
+-- Worked out on every call from isVisible, so it never goes stale.
+---@return boolean
+function UIElement:isOnScreen()
+  local element = self
+  while element do
+    if not element.isVisible then
+      return false
+    end
+    element = element.parent
+  end
+  return true
+end
+
+-- The element's menu sounds, played only while it is on screen so a scene under another one stays silent
+function UIElement:playMoveSfx()
+  if self:isOnScreen() then
+    GAME.theme:playMoveSfx()
+  end
+end
+
+function UIElement:playValidationSfx()
+  if self:isOnScreen() then
+    GAME.theme:playValidationSfx()
+  end
+end
+
+function UIElement:playCancelSfx()
+  if self:isOnScreen() then
+    GAME.theme:playCancelSfx()
+  end
+end
+
 -- passes a retranslation request through the tree to reach all Labels
 function UIElement:refreshLocalization()
   for _, uiElement in ipairs(self.children) do
@@ -200,8 +255,9 @@ function UIElement:drawChildren()
   end
 end
 
--- setVisibility is to used on children that are temporarily "offscreen", e.g. as part of a scrolling UiElement
--- if you want to stop drawing an element, e.g. due to changing a subscreen, 
+-- Switches the element itself on or off for drawing, updating and touch, as for children that are temporarily
+-- "offscreen", e.g. as part of a scrolling UiElement; whether it is shown also depends on its parents and scene (isOnScreen)
+-- if you want to stop drawing an element, e.g. due to changing a subscreen,
 --  the more opportune method is to simply remove it from the ui tree via detach()
 function UIElement:setVisibility(isVisible)
   self.isVisible = isVisible
@@ -251,28 +307,124 @@ function UIElement:getTouchedElement(x, y)
   end
 end
 
--- Traverses the UI tree and calls receiveInputs on any focused elements
-function UIElement:handleFocusedInput(inputs, dt)
-  -- If this element has focus and can receive inputs, handle it
-  if self.hasFocus and self.receiveInputs then
-    self:receiveInputs(inputs, dt)
-    return true -- Input was handled, don't continue traversing
+---Passes one input source's presses for this frame to the element it focused, or else handles them itself
+---@param inputSource InputSource
+---@param dt number
+function UIElement:receiveInputs(inputSource, dt)
+  if self.focusedChild[inputSource] then
+    self:receiveInputsChild(inputSource, dt)
+  else
+    self:receiveInputsSelf(inputSource, dt)
   end
-  
-  -- If this element is a focus director with a focused child, handle that
-  if self.focused and self.focused.receiveInputs then
-    self.focused:receiveInputs(inputs, dt)
-    return true -- Input was handled
+end
+
+-- UiElements can override this method to interpret inputs while no child is focused
+-- implementation is optional
+---@param inputSource InputSource
+---@param dt number
+function UIElement:receiveInputsSelf(inputSource, dt)
+end
+
+---Forwards the inputs to the element focused for this input source and takes back focus if it yielded
+---@param inputSource InputSource
+---@param dt number
+function UIElement:receiveInputsChild(inputSource, dt)
+  local child = self.focusedChild[inputSource]
+  child:receiveInputs(inputSource, dt)
+  if child.yielded[inputSource] then
+    self:unfocusChild(inputSource)
   end
-  
-  -- Otherwise, traverse children to find focused elements
-  for _, child in ipairs(self.children) do
-    if child:handleFocusedInput(inputs, dt) then
-      return true -- Input was handled by a child
+end
+
+---Sets whether selecting this element focuses it, so it receives the selecting input source's inputs until it yields,
+---rather than only running its onSelect
+---@param isFocusable boolean
+function UIElement:setFocusable(isFocusable)
+  self.isFocusable = isFocusable
+end
+
+---@return boolean # if this element interprets inputs itself rather than ignoring them
+function UIElement:handlesInputs()
+  return self.receiveInputsSelf ~= UIElement.receiveInputsSelf
+end
+
+---Hands this input source's inputs to child until it yields
+---@param child UiElement
+---@param inputSource InputSource
+---@param onYield function? called once the child gives its focus back
+function UIElement:focusChild(child, inputSource, onYield)
+  local previous = self.focusedChild[inputSource]
+  if previous then
+    previous.focusedBy[inputSource] = nil
+    previous:onUnfocus(inputSource)
+  end
+  self.focusedChild[inputSource] = child
+  self.focusCallbacks[inputSource] = onYield
+  child.focusedBy[inputSource] = true
+  child.yielded[inputSource] = nil
+  child:onFocus(inputSource)
+end
+
+---Hands this input source's inputs to child, and gives this element's own focus back once the child yields
+---@param child UiElement
+---@param inputSource InputSource
+---@param onYield function? called once the child gives its focus back, before this element gives its own back
+function UIElement:forwardFocus(child, inputSource, onYield)
+  self:focusChild(child, inputSource, function()
+    -- a release from outside has already taken this element's focus, so there is nothing to give back
+    if self:hasFocus(inputSource) then
+      if onYield then
+        onYield()
+      end
+      self:yieldFocus(inputSource)
     end
+  end)
+end
+
+-- UiElements can override this method to react to gaining focus for an input source, such as passing it on with forwardFocus
+---@param inputSource InputSource
+function UIElement:onFocus(inputSource)
+end
+
+---Called when this element loses focus for an input source; releases whatever this element focused in turn
+---@param inputSource InputSource
+function UIElement:onUnfocus(inputSource)
+  self:unfocusChild(inputSource)
+end
+
+---Takes focus back from the child focused for this input source, running its yield callback
+---@param inputSource InputSource
+function UIElement:unfocusChild(inputSource)
+  local child = self.focusedChild[inputSource]
+  if not child then
+    return
   end
-  
-  return false -- No focused element found
+  child.focusedBy[inputSource] = nil
+  child.yielded[inputSource] = nil
+  local onYield = self.focusCallbacks[inputSource]
+  self.focusedChild[inputSource] = nil
+  self.focusCallbacks[inputSource] = nil
+  child:onUnfocus(inputSource)
+  if onYield then
+    onYield()
+  end
+end
+
+---Gives focus back to whichever element focused this one for the input source, which takes it once this input pass returns to it.
+---Only call this while receiving inputs; to release focus from outside an input pass, call unfocusChild on the parent.
+---@param inputSource InputSource
+function UIElement:yieldFocus(inputSource)
+  self.focusedBy[inputSource] = nil
+  self.yielded[inputSource] = true
+end
+
+---@param inputSource InputSource? checks for any input source if omitted
+---@return boolean
+function UIElement:hasFocus(inputSource)
+  if inputSource then
+    return self.focusedBy[inputSource] == true
+  end
+  return next(self.focusedBy) ~= nil
 end
 
 ---Returns a formatted tree of this element and all children with class name, TYPE, and root position

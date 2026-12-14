@@ -6,6 +6,7 @@ local inputManager = require("client.src.inputManager")
 local class = require("common.lib.class")
 local InputConfigSlider = require("client.src.ui.InputConfigSlider")
 local KeyBindingMenuItem = require("client.src.ui.KeyBindingMenuItem")
+local InputSource = require("client.src.input.InputSource")
 
 -- Sometimes controllers register buttons as "pressed" even though they aren't. If they have been pressed longer than this they don't count.
 local MAX_PRESS_DURATION = 0.5
@@ -96,7 +97,7 @@ function InputConfigMenu:currentKeyLabelForIndex(index)
 end
 
 function InputConfigMenu:updateKey(key, pressedKey, index)
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   local config = inputManager.inputConfigurations[self.configIndex]
   inputManager:changeKeyBindingOnInputConfiguration(config, key, pressedKey)
   local keyDisplayName = self:getKeyDisplayName(pressedKey)
@@ -145,7 +146,7 @@ function InputConfigMenu:setAllKeys()
 end
 
 function InputConfigMenu:setKeyStart(key)
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   self.key = key
   self.index = nil
   for i, k in ipairs(consts.KEY_NAMES) do
@@ -167,7 +168,7 @@ function InputConfigMenu:setKeyStart(key)
 end
 
 function InputConfigMenu:setAllKeysStart()
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   self.index = 1
   local menuItemIndex = self.index + 1 
   local menuItem = self.menu.menuItems[menuItemIndex]
@@ -182,7 +183,7 @@ function InputConfigMenu:setAllKeysStart()
 end
 
 function InputConfigMenu:clearAllInputs()
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   local config = inputManager.inputConfigurations[self.configIndex]
   inputManager:clearKeyBindingsOnInputConfiguration(config)
   self:refreshUI()
@@ -190,9 +191,9 @@ function InputConfigMenu:clearAllInputs()
 end
 
 function InputConfigMenu:resetToDefault(menuOptions)
-  GAME.theme:playValidationSfx()
+  self:playValidationSfx()
   inputManager:setupDefaultKeyConfigurations()
-  GAME.theme:playMoveSfx()
+  self:playMoveSfx()
   self.slider:setValue(1)
   self.configIndex = 1
   self:refreshUI()
@@ -242,7 +243,7 @@ function InputConfigMenu:createExitMenuFunction()
       return
     end
 
-    GAME.theme:playValidationSfx()
+    self:playValidationSfx()
     if inputManager.hasUnsavedChanges then
       inputManager:saveInputConfigurationMappings()
     end
@@ -347,7 +348,7 @@ function InputConfigMenu:update(dt)
 
   -- Only allow menu navigation when not setting a key
   if self.menu and not self.settingKey then
-    self.menu:receiveInputs()
+    self.menu:receiveInputs(InputSource.anyPlayer, dt)
   end
 
   local noKeysHeld = (tableUtils.first(inputManager.allKeys.isPressed, function (value)

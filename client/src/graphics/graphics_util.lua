@@ -58,7 +58,46 @@ function GraphicsUtil.privateLoadImage(path_and_name)
   return image
 end
 
-function GraphicsUtil.privateLoadImageWithExtensionAndScale(pathAndName, extension, scale)
+-- Art at half its expected size or smaller is pixel art and gets nearest, anything bigger gets linear.
+-- The expected size is the size the art is drawn at on the 1x canvas, a nil dimension is not checked.
+-- Art without an expected size gets linear.
+---@param texture love.Texture
+---@param expectedWidth number?
+---@param expectedHeight number?
+function GraphicsUtil.setFilterForExpectedSize(texture, expectedWidth, expectedHeight)
+  local isPixelArt = expectedWidth ~= nil or expectedHeight ~= nil
+  if expectedWidth and texture:getPixelWidth() * 2 > expectedWidth then
+    isPixelArt = false
+  end
+  if expectedHeight and texture:getPixelHeight() * 2 > expectedHeight then
+    isPixelArt = false
+  end
+  if isPixelArt then
+    texture:setFilter("nearest", "nearest")
+  else
+    texture:setFilter("linear", "linear")
+  end
+end
+
+-- Art combined from several textures is pixel art only if every texture is.
+---@param textures table<any, love.Texture> may have gaps, like a panel set's singles
+---@return love.FilterMode
+function GraphicsUtil.combinedFilter(textures)
+  for _, texture in pairs(textures) do
+    if texture:getFilter() == "linear" then
+      return "linear"
+    end
+  end
+  return "nearest"
+end
+
+-- A one pixel transparent image, standing in for an image file that is there but cannot be loaded
+---@return love.Texture
+local function newTransparentImage()
+  return love.graphics.newImage(love.image.newImageData(1, 1))
+end
+
+function GraphicsUtil.privateLoadImageWithExtensionAndScale(pathAndName, extension, scale, expectedWidth, expectedHeight)
   local scaleSuffixString = "@" .. scale .. "x"
   if scale == 1 then
     scaleSuffixString = ""
@@ -69,22 +108,13 @@ function GraphicsUtil.privateLoadImageWithExtensionAndScale(pathAndName, extensi
   if FileUtils.exists(fileName) then
     local result = GraphicsUtil.privateLoadImage(fileName)
     if result then
-      assert(result:getDPIScale() == scale, "The image " .. pathAndName .. " didn't wasn't created with the scale: " .. scale .. " did you make sure the width and height are divisible by the scale?")
-      -- We would like to use linear for shrinking and nearest for growing,
-      -- but there is a bug in some drivers that doesn't allow for min and mag to be different
-      -- to work around this, calculate if we are shrinking or growing and use the right filter on both.
-      if GAME.canvasXScale >= scale then
-        result:setFilter("nearest", "nearest")
-      else
-        result:setFilter("linear", "linear")
-      end
+      assert(result:getDPIScale() == scale, "The image " .. pathAndName .. " wasn't created with the scale: " .. scale .. " did you make sure the width and height are divisible by the scale?")
+      GraphicsUtil.setFilterForExpectedSize(result, expectedWidth, expectedHeight)
       return result
     end
 
     logger.error("Error loading image: " .. fileName .. " Check it is valid and try resaving it in an image editor. If you are not the owner please get them to update it or download the latest version.")
-    result = GraphicsUtil.privateLoadImageWithExtensionAndScale("themes/Panel Attack/transparent", ".png", 1)
-    assert(result ~= next)
-    return result
+    return newTransparentImage()
   end
 
   return nil
@@ -92,11 +122,13 @@ end
 
 local supportedScales = {3, 2, 1}
 ---@param pathAndName string
+---@param expectedWidth number? the width the art is drawn at on the 1x canvas
+---@param expectedHeight number? the height the art is drawn at on the 1x canvas
 ---@return love.Texture?
-function GraphicsUtil.loadImageFromSupportedExtensions(pathAndName)
+function GraphicsUtil.loadImageFromSupportedExtensions(pathAndName, expectedWidth, expectedHeight)
   for _, extension in ipairs(FileUtils.SUPPORTED_IMAGE_FORMATS) do
     for _, scale in ipairs(supportedScales) do
-      local image = GraphicsUtil.privateLoadImageWithExtensionAndScale(pathAndName, extension, scale)
+      local image = GraphicsUtil.privateLoadImageWithExtensionAndScale(pathAndName, extension, scale, expectedWidth, expectedHeight)
       if image then
         return image
       end
@@ -337,6 +369,14 @@ function GraphicsUtil.setColor(r, g, b, a)
     end
 end
 
+-- Whether the blend and alpha modes are LÖVE's defaults, which draw an image over what's below by its alpha
+---@param blendMode love.BlendMode
+---@param alphaMode love.BlendAlphaMode
+---@return boolean
+function GraphicsUtil.isDefaultBlendMode(blendMode, alphaMode)
+  return blendMode == "alpha" and alphaMode == "alphamultiply"
+end
+
 -- temporary work around to drawing clearer text until we use better fonts
 -- draws multiple copies of the same text slightly offset from each other
 -- to simultate thickness
@@ -389,6 +429,37 @@ function GraphicsUtil.resetAlignment()
   love.graphics.pop()
 end
 
+-- Copies a texture's pixels from the GPU into a new ImageData at the texture's pixel size
+-- LÖVE 12 replaced Canvas:newImageData with love.graphics.readbackTexture, which also reads Images
+-- LÖVE 11 can only read a Canvas, so an Image is first copied into a canvas of its own pixel size and format
+---@param texture love.Texture
+---@return love.ImageData
+function GraphicsUtil.readbackTexture(texture)
+  if system.meetsLoveVersionRequirement(12, 0) then
+    return love.graphics.readbackTexture(texture)
+  elseif texture:typeOf("Canvas") then
+    return texture:newImageData()
+  else
+    local width, height = texture:getDimensions()
+    local format = texture:getFormat()
+    -- a canvas defaults to the screen's dpi scale and rgba8, either of which would resample or truncate the image
+    local settings = {dpiscale = texture:getDPIScale()}
+    if love.graphics.getCanvasFormats(true)[format] then
+      settings.format = format
+    end
+    local canvas = love.graphics.newCanvas(width, height, settings)
+    love.graphics.push("all")
+    -- the caller's colour, transform, shader and scissor would change the copy
+    love.graphics.reset()
+    love.graphics.setCanvas(canvas)
+    -- any other blend mode, or alphamultiply, multiplies the colour by its alpha
+    love.graphics.setBlendMode("replace", "premultiplied")
+    love.graphics.draw(texture)
+    love.graphics.pop()
+    return canvas:newImageData()
+  end
+end
+
 --- A wrapper function to create a love.Texture that persists in memory for drawing
 ---@param width number Canvas width
 ---@param height number Canvas height
@@ -414,8 +485,7 @@ function GraphicsUtil.renderToTexture(width, height, drawFunc, dpiscale, filterM
     -- in love 11.5 Image and Canvas are distinct types inheriting from the Texture type that behave differently in a number of things
     -- a main difference is that love.window.updateMode and love.window.setMode cause all Canvas objects to be cleared so that they need to be redrawn
     -- to avoid this, immediately use the canvas's ImageData to create an Image type object that does not get cleared by window updates
-    local imageData
-    imageData = canvas:newImageData()
+    local imageData = GraphicsUtil.readbackTexture(canvas)
 
     local image = love.graphics.newImage(imageData, {dpiscale = dpiscale})
 
@@ -423,6 +493,8 @@ function GraphicsUtil.renderToTexture(width, height, drawFunc, dpiscale, filterM
     if filterMin and filterMag then
       image:setFilter(filterMin, filterMag)
     end
+    imageData:release()
+    canvas:release()
 
     return image
   else

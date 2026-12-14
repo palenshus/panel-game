@@ -205,6 +205,15 @@ function MenuItem.createBoolSelectorMenuItem(text, replacements, translate, bool
   return menuItem
 end
 
+---Widens the menu item to width, stretching its button with it so the label stays centered
+---@param width number
+function MenuItem:stretchTo(width)
+  self.width = width
+  if self.textButton then
+    self.textButton.width = width - 2 * MenuItem.PADDING
+  end
+end
+
 ---Sets the selected state of this menu item
 ---@param selected boolean whether the item should be selected
 function MenuItem:setSelected(selected)
@@ -235,11 +244,12 @@ function MenuItem:drawSelf()
 end
 
 ---Passes inputs to child elements that can receive them
----@param inputs table input state table
-function MenuItem:receiveInputs(inputs)
+---@param inputSource InputSource
+---@param dt number
+function MenuItem:receiveInputsSelf(inputSource, dt)
   for _, child in ipairs(self.children) do
-    if child.receiveInputs then
-      child:receiveInputs(inputs)
+    if child:handlesInputs() then
+      child:receiveInputs(inputSource, dt)
       return
     end
   end

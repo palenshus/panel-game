@@ -4,7 +4,7 @@ require("common.lib.Queue")
 require("client.src.server_queue")
 local CharacterLoader = require("client.src.mods.CharacterLoader")
 local StageLoader = require("client.src.mods.StageLoader")
-local Panels = require("client.src.mods.Panels")
+local PanelLoader = require("client.src.mods.PanelLoader")
 require("client.src.mods.Theme")
 
 -- The main game object for tracking everything in Panel Attack.
@@ -20,6 +20,7 @@ local PuzzleLibrary = require("client.src.PuzzleLibrary")
 local save = require("client.src.save")
 local fileUtils = require("client.src.FileUtils")
 local Scores = require("client.src.scores")
+local ChallengeModeSave = require("client.src.ChallengeModeSave")
 local handleShortcuts = require("client.src.Shortcuts")
 local Player = require("client.src.Player")
 local GameModes = require("common.data.GameModes")
@@ -41,6 +42,8 @@ local DebugMenu = require("client.src.debug.DebugMenu")
 local Label = require("client.src.ui.Label")
 local UIElement = require("client.src.ui.UIElement")
 local NavigationStack = require("client.src.NavigationStack")
+local ReplayBrowser = require("client.src.scenes.ReplayBrowser")
+local NotificationCenter = require("client.src.ui.NotificationCenter")
 
 -- Provides a scale that is on .5 boundary to make sure it renders well.
 -- Useful for creating new canvas with a solid DPI
@@ -51,13 +54,13 @@ end
 
 ---@class PanelAttack
 ---@field scores Scores
+---@field challengeModeSave ChallengeModeSave
 ---@field netClient NetClient
 ---@field battleRoom BattleRoom?
 ---@field globalCanvas love.graphics.Texture
 ---@field muteSound boolean
 ---@field rich_presence table
 ---@field input InputManager
----@field backgroundImage table
 ---@field backgroundColor number[]
 ---@field updater table?
 ---@field automaticScales number[]
@@ -70,15 +73,16 @@ end
 ---@field connected_server_ip string?
 ---@field connected_server_port integer?
 ---@field localPlayer Player?
+---@field notificationCenter NotificationCenter notifications shown above every scene, in uiRoot after the navigation stack
 ---@overload fun(): PanelAttack
 local Game = class(
   function(self)
     self.scores = Scores.createFromScoreFile()
+    self.challengeModeSave = ChallengeModeSave.load("challengeMode")
     self.input = inputManager
     self.match = nil -- Match - the current match going on or nil if inbetween games
     self.battleRoom = nil -- BattleRoom - the current room being used for battles
     self.focused = true -- if the window is focused
-    self.backgroundImage = nil -- the background image for the game, should always be set to something with the proper dimensions
     self.netClient = NetClient()
     self.server_queue = ServerQueue()
     self.main_menu_screen_pos = {consts.CANVAS_WIDTH / 2 - 108 + 50, consts.CANVAS_HEIGHT / 2 - 111}
@@ -120,6 +124,7 @@ local Game = class(
 
     -- Root UI element that contains all UI (scenes + overlays + debug)
     self.uiRoot = UIElement({x = 0, y = 0, width = consts.CANVAS_WIDTH, height = consts.CANVAS_HEIGHT})
+    self.notificationCenter = NotificationCenter({})
   end
 )
 
@@ -147,8 +152,9 @@ function Game:load()
   self.navigationStack = NavigationStack({})
   self.navigationStack:push(BootScene({setupRoutine = self.setupRoutine}))
 
-  -- Add navigation stack to root UI
+  -- Add navigation stack to root UI, with the notifications drawn over every scene
   self.uiRoot:addChild(self.navigationStack)
+  self.uiRoot:addChild(self.notificationCenter)
   self.globalCanvas = love.graphics.newCanvas(consts.CANVAS_WIDTH, consts.CANVAS_HEIGHT, {dpiscale=GAME:newCanvasSnappedScale()})
 end
 
@@ -176,8 +182,8 @@ function Game:cleanupOldVersions()
         if not tableUtils.first(activeReleaseStream.availableVersions, function(availableVersionInfo)
           return availableVersionInfo.version == installedVersionInfo.version
         end) then
-          -- double check we're not trying to remove the very file that is mounted right now
-          if not string.find(love.filesystem.getRequirePath(), installedVersionInfo.path, 1, true) then
+          -- never remove the version that is running right now, the game still reads its files
+          if installedVersionInfo.version ~= self.updater.activeVersion.version then
             toBeCleared[#toBeCleared+1] = installedVersionInfo
           end
         end
@@ -252,7 +258,7 @@ function Game:setupRoutine()
   StageLoader.initStages()
 
   coroutine.yield(loc("ld_panels"))
-  panels_init()
+  PanelLoader.initPanels()
 
   coroutine.yield(loc("ld_characters"))
   CharacterLoader.initCharacters()
@@ -386,6 +392,37 @@ function Game:onJoystickRemoved(joystick)
   self.input:onJoystickRemoved(joystick)
 end
 
+--- Opens a dropped replay in the replay browser, from the main menu or the browser itself.
+---@param file love.File
+---@return boolean accepted
+function Game:onFileDropped(file)
+  local activeScene = self.navigationStack and self.navigationStack:getActiveScene()
+  if not activeScene or (activeScene.name ~= "MainMenu" and activeScene.name ~= "ReplayBrowser")
+    or self.netClient.state ~= NetClient.STATES.OFFLINE or self.battleRoom then
+    logger.warn("Could not open dropped replay: replays can only be dropped on the main menu or the replay browser while offline")
+    if self.theme then
+      self.theme:playCancelSfx()
+    end
+    return false
+  end
+
+  local replay = ReplayBrowser.createFromReplayFile(file)
+  if not replay then
+    self.theme:playCancelSfx()
+    return false
+  end
+
+  local filename = file:getFilename()
+  local displayName = filename:match("[^/\\]+$") or filename
+  if activeScene.name == "ReplayBrowser" then
+    ---@cast activeScene ReplayBrowser
+    activeScene:showReplay(replay, displayName)
+  else
+    self.navigationStack:push(ReplayBrowser({replay = replay, filename = displayName}))
+  end
+  return true
+end
+
 -- Called every few fractions of a second to update the game
 -- dt is the amount of time in seconds that has passed.
 function Game:update(dt)
@@ -403,10 +440,6 @@ function Game:update(dt)
   prof.push("uiRoot update")
   self.uiRoot:update(dt)
   prof.pop("uiRoot update")
-
-  if self.backgroundImage then
-    self.backgroundImage:update(dt)
-  end
 
   self:updateMouseVisibility(dt)
   SoundController:update()
@@ -573,6 +606,15 @@ function Game:toggleFullscreen()
   self:updateCanvasPositionAndScale(newWidth, newHeight)
 end
 
+-- Returns the largest scale that shows the whole canvas in the window.
+---@param windowWidth number
+---@param windowHeight number
+---@return number scale
+function Game:getFitScale(windowWidth, windowHeight)
+  local canvasWidth, canvasHeight = self.globalCanvas:getDimensions()
+  return math.min(windowWidth / canvasWidth, windowHeight / canvasHeight)
+end
+
 -- Updates the scale and position values to use up the right size of the window based on the user's settings.
 ---@return boolean positionChanged
 ---@return boolean scaleChanged
@@ -598,24 +640,15 @@ function Game:updateCanvasPositionAndScale(newWindowWidth, newWindowHeight)
   self.canvasY = math.floor(newWindowHeight / 2)
 
   if config.gameScaleType == "fit" then
-    local w, h
-    local canvasWidth, canvasHeight = self.globalCanvas:getDimensions()
-    if newWindowHeight / canvasHeight > newWindowWidth / canvasWidth then
-      w = newWindowWidth
-      h = canvasHeight * newWindowWidth / canvasWidth
-    else
-      w = canvasWidth * newWindowHeight / canvasHeight
-      h = newWindowHeight
-    end
-    self.canvasXScale = w / canvasWidth
-    self.canvasYScale = h / canvasHeight
+    self.canvasXScale = self:getFitScale(newWindowWidth, newWindowHeight)
+    self.canvasYScale = self.canvasXScale
   elseif config.gameScaleType == "fixed" then
     self.canvasXScale = config.gameScaleFixedValue
     self.canvasYScale = config.gameScaleFixedValue
   elseif config.gameScaleType == "auto" then
     local availableScales = shallowcpy(self.automaticScales)
-    -- use a default minimum for automatic if the window gets too small
-    local newScale = 0.5
+    -- a window too small for every step fits the canvas instead, as on phones whose system bars leave less than 720 pixels
+    local newScale = self:getFitScale(newWindowWidth, newWindowHeight)
     for i= #availableScales, 1, -1 do
       local scale = availableScales[i]
       if (newWindowWidth >= self.globalCanvas:getWidth() * scale and newWindowHeight >= self.globalCanvas:getHeight() * scale) then
@@ -633,7 +666,7 @@ function Game:updateCanvasPositionAndScale(newWindowWidth, newWindowHeight)
   return positionChanged, scaleChanged
 end
 
--- Reloads the canvas and all images / fonts for the new game scale
+-- Reloads the canvas and all images / fonts for the new game scale, freeing the old ones first where nothing else holds them
 function Game:refreshCanvasAndImagesForNewScale()
   if themes == nil or themes[config.theme] == nil then
     return -- EARLY RETURN, assets haven't loaded the first time yet
@@ -642,7 +675,11 @@ function Game:refreshCanvasAndImagesForNewScale()
 
   self:drawLoadingString(loc("ld_characters"))
 
-  self.globalCanvas = love.graphics.newCanvas(GAME.globalCanvas:getWidth(), GAME.globalCanvas:getHeight(), {dpiscale=self:newCanvasSnappedScale()})
+  -- frees what the last reload left behind so the new images fit in graphics memory
+  collectgarbage("collect")
+  local previousCanvas = self.globalCanvas
+  self.globalCanvas = love.graphics.newCanvas(previousCanvas:getWidth(), previousCanvas:getHeight(), {dpiscale=self:newCanvasSnappedScale()})
+  previousCanvas:release()
   -- We need to reload all assets and fonts to get the new scaling info and filters
 
   -- Reload theme to get the new resolution assets
@@ -650,8 +687,10 @@ function Game:refreshCanvasAndImagesForNewScale()
   themes[config.theme]:final_init()
   -- Reload stages to get the new resolution assets
   stages_reload_graphics()
+  -- frees the theme and stage images just replaced before the panel sheets are drawn
+  collectgarbage("collect")
   -- Reload panels to get the new resolution assets
-  panels_init()
+  PanelLoader.initPanels()
   -- Reload characters to get the new resolution assets
   characters_reload_graphics()
 

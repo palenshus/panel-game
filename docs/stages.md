@@ -1,7 +1,6 @@
-This README consists of 3 parts.  
+This README consists of 2 parts.  
 In part 1 some general thoughts on stage creation are discussed.  
 In part 2 you can find an exhaustive list of all assets used for stages.  
-In part 3 you can learn how to make your mod support different resolutions.
 
 # How to approach stage creation
 
@@ -13,7 +12,7 @@ Rather than trying to read through all of this and trying to understand it, it o
 
 Well, yes and no.  
 Over the years, many things have changed and a mod created five, two, one or half a year ago may not use all features available or not use the available features optimally.  
-Chain cards for example can go up to x99, combo SFX can be assigned per combo size if you wish so and high resolution assets actually look good on high resolution monitors now (unlike in the past).  
+Chain cards for example can go up to x9999, combo SFX can be assigned per combo size if you wish so and high resolution assets actually look good on high resolution monitors now (unlike in the past).  
 All of the mentioned changes happened in late 2022 and who knows what the future brings? (aside from updates for this doc)
 
 Referencing existing mods is generally a fantastic idea (especially for garbage).  
@@ -69,7 +68,7 @@ Every config.json should specify the stage's id and its name.
 
 #### id
 
-The unique identifier of the stage. IF MISSING THE STAGE MAY BE IGNORED!  
+The unique identifier of the stage. IF MISSING THE STAGE WILL BE IGNORED!  
 The id should be long and unique so that the game can properly distinguish between different stage mods of potentially the same music/background.  
 It is generally recommended to add your username to the id to ensure its uniqueness.  
 For example "endaris_umineko_dir" for a stage mod of the song "dir" by user Endaris based on the Umineko no Naku Koro Ni games.
@@ -128,7 +127,7 @@ Values can be between 0 and 1.
 
 Possible values are true or false.  
 If set to false, the stage is hidden in character selection but may still get used if the opponent picks it.  
-Visibility may also be controlled by the theme's stages.txt
+This is only the default: players can change it in Options > Mod Management.
 
 -----------------------------------------------------------
 
@@ -136,7 +135,7 @@ Visibility may also be controlled by the theme's stages.txt
 
 You may use .png or .jpg for these.
 .gif files are not supported by the framework Panel Attack uses so please refrain from asking devs to support that.  
-Support for animated backgrounds is on the table but not available yet.  
+For an animated background, see [background.json](#backgroundjson) below.  
 
 Assets will get scaled and stretched if they don't match the recommended size or aspect ratio.  
 The per-file recommendations below are given for a resolution of 2560x1440. Using 1.5x/2x the size may look better at higher resolutions while 0.5x the size may look better on lower resolutions.  
@@ -156,6 +155,56 @@ The background of your stage that is displayed during gameplay.
     
 Aspect ratio: 16:9  
 Recommended size: 2560x1440px
+
+### background.json
+
+An animated background, drawn during gameplay in place of the background image.  
+It is an animation file in the format described in [the animation documentation](animations.md), placed in the stage folder.  
+Image paths and file refs in it are written from the stage folder, so `"filePath": "background"` draws the stage's background image and `"filePath": "star"` draws `star.png` next to it.  
+Positions are on the game's 1280x720 canvas, so a full screen image is given `"size": {"width": 1280, "height": 720}`. Like a theme's scenes, its one top-level drawable is a container the canvas's size, at 0,0 and unscaled, holding everything it draws; see [scenes in a theme](animations.md#scenes-in-a-theme).
+
+Keep the background image as well: versions of Panel Attack from before animated backgrounds draw it instead. A stage without one gets the theme's default stage background there, as Esme's Terrace does, which ships with the game. The animation is loaded like a theme's scenes, so a broken file stops with an error naming it.  
+A simple animation can start with the background image and draw a few moving parts on top of it:
+
+```json
+{
+  "drawables": [
+    {
+      "id": "canvas",
+      "size": {"width": 1280, "height": 720},
+      "children": [
+        {
+          "filePath": "background",
+          "size": {"width": 1280, "height": 720}
+        },
+        {
+          "filePath": "star",
+          "anchor": "center",
+          "position": {"x": 900, "y": 60},
+          "size": {"width": 24, "height": 24},
+          "animationTracks": [
+            {
+              "repeat": "yoyo",
+              "steps": [
+                {
+                  "animateProperties": {"alpha": 0.2},
+                  "durationSeconds": 1.5,
+                  "easeType": "sineinout"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+For a full scene built from many parts in subfolders, see the [Esme's Terrace stage](../client/assets/default_data/stages/Esme%20Terrace/background.json).
+
+The animation plays in real time and has no effect on the game, so it keeps going while the game is paused.  
+It is drawn every frame of a match, so keep it light: a full screen image and a few dozen small parts cost little, while a scene of a thousand parts across a hundred images, like Esme's Terrace, costs about a millisecond a frame on a fast computer.
 
 -----------------------------------------------------------
 

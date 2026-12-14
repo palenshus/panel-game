@@ -1,5 +1,6 @@
 local PuzzleSet = require("client.src.PuzzleSet")
 local Puzzle = require("common.engine.Puzzle")
+local PuzzleGoalDisplay = require("client.src.graphics.PuzzleGoalDisplay")
 local FrameTricks = require("common.engine.FrameTricks")
 local Match = require("common.engine.Match")
 local LevelPresets = require("common.data.LevelPresets")
@@ -95,17 +96,19 @@ end
 
 function FrameTrickMissionTests.trickFieldsSurviveSaving()
   local original = loadMissions()[1]
-  local saved = original:getSaveData()
-  local reread = PuzzleSet.readV3Puzzle(saved, "Test Set", 1)
-  assert(reread, "the saved mission should load again")
-  assert(reread.UUID == original.UUID, "the saved mission should keep its UUID")
-  assert(reread.trick == original.trick)
-  assert(reread.chain == original.chain)
-  assert(reread.level == original.level)
-  assert(reread.credit.player == original.credit.player)
-  assert(reread.credit.date == original.credit.date)
-  assert(Puzzle.startStateString(reread.startState) == Puzzle.startStateString(original.startState))
-  assert(reread.solution == original.solution)
+  for _, version in ipairs({3, 4}) do
+    local saved = original:getSaveData(version < 4)
+    local reread = PuzzleSet.readPuzzle(saved, "Test Set", 1, version)
+    assert(reread, "the saved mission should load again as version " .. version)
+    assert(reread.UUID == original.UUID, "the saved mission should keep its UUID as version " .. version)
+    assert(reread.trick == original.trick)
+    assert(reread.chain == original.chain)
+    assert(reread.level == original.level)
+    assert(reread.credit.player == original.credit.player)
+    assert(reread.credit.date == original.credit.date)
+    assert(Puzzle.startStateString(reread.startState) == Puzzle.startStateString(original.startState))
+    assert(reread.solution == original.solution)
+  end
 end
 
 -- the trick fields are only hashed in when present, so the UUIDs of every older puzzle, and the records saved under them, stay
@@ -137,11 +140,30 @@ function FrameTrickMissionTests.aStealthOutsideTheLinkDoesNotCount()
   assert((counts.stealth or 0) == 0, "a stealth along the bottom row should not count")
 end
 
+function FrameTrickMissionTests.goalDisplayShowsTrickAndCredit()
+  local mission = loadMissions()[1]
+  local match = Match(mission:toPanelSource(), mission:toGameMode().matchRules)
+  local stack = match:createStackWithSettings(LevelPresets.getModern(mission.level), false, "controller")
+  match:start()
+
+  local display = PuzzleGoalDisplay({puzzle = mission, stack = stack, x = 0, y = 0, width = 0, height = 0})
+  display:update(0.016)
+  assert(display:getHeadingKey() == "puzzle_goal_trick_heading")
+  assert(#display.cards == 0)
+  assert(#display.rows == 1 and display.rows[1].goalKind == Puzzle.GOAL_KINDS.trick)
+  assert(display.rows[1].key == "puzzle_goal_trick_objective")
+  assert(display.creditLabel ~= nil, "a credited mission should show its credit")
+  assert(display.creditLabel.y > display.rows[1].label.y, "the credit should sit below the objective row")
+  assert(display.height > display.creditLabel.y, "the box should grow to fit the credit")
+  stack:deinit()
+end
+
 FrameTrickMissionTests.everyMissionLoadsWithItsCredit()
 FrameTrickMissionTests.everyMissionIsWonByItsSolution()
 FrameTrickMissionTests.noMissionIsWonWithoutInput()
 FrameTrickMissionTests.trickFieldsSurviveSaving()
 FrameTrickMissionTests.otherPuzzlesKeepTheirUUIDs()
 FrameTrickMissionTests.aStealthOutsideTheLinkDoesNotCount()
+FrameTrickMissionTests.goalDisplayShowsTrickAndCredit()
 
 return FrameTrickMissionTests

@@ -1,7 +1,6 @@
-This README consists of 3 parts.  
+This README consists of 2 parts.  
 In part 1 some general thoughts on character creation are discussed.  
 In part 2 you can find an exhaustive list of all assets used for characters.  
-In part 3 you can learn how to make your mod support different resolutions.
 
 # How to approach character creation
 
@@ -13,7 +12,7 @@ Rather than trying to read through all of this and trying to understand it, it o
 
 Well, yes and no.  
 Over the years, many things have changed and a mod created five, two, one or half a year ago may not use all features available or not use the available features optimally.  
-Chain cards for example can go up to x999, combo SFX can be assigned per combo size if you wish so and high resolution assets actually look good on high resolution monitors now (unlike in the past).  
+Chain cards for example can go up to x9999, combo SFX can be assigned per combo size if you wish so and high resolution assets actually look good on high resolution monitors now (unlike in the past).  
 All of the mentioned changes happened in late 2022 and who knows what the future brings? (aside from updates for this doc)
 
 Referencing existing mods is generally a fantastic idea (especially for garbage).  
@@ -138,7 +137,7 @@ Every config.json should specify the character's id and its name.
 
 #### id
 
-The unique identifier of the character. IF MISSING THE CHARACTER MAY BE IGNORED!  
+The unique identifier of the character. IF MISSING THE CHARACTER WILL BE IGNORED!  
 The id should be long and unique so that the game can properly distinguish between different character mods of potentially the same character.  
 It is generally recommended to add your username to the id to ensure its uniqueness, e.g. "Sil_Paper_Mario" for a character mod of Mario by user Sil based on the Paper Mario games.  
 
@@ -244,7 +243,7 @@ Example:
 	x3 plays "chain3"(, "chain3_2", "chain3_3"...),  
 	...,  
 	x13 plays "chain13"(, "chain13_2", ...),  
-	x13+ plays "chain0"(, ...) 
+	chains longer than your highest numbered chain file play that file
 
 
 #### combo_style
@@ -287,12 +286,12 @@ Specifies how the character is displayed in character selection.
 
 Possible values are true or false.  
 If set to false, the character is hidden in character selection but it will still get used if the opponent picks it.  
-Visibility may also be controlled by the theme's characters.txt
+This is only the default: players can change it in Options > Mod Management.
 
 #### flag
 
 Originally intended to display flags for language specific versions of the same mod.  
-An icon will be display next to the character's name in character select if a file with the same name as the value of this field is found in the flags folder of your active theme.
+An icon will be displayed in the bottom right corner of the character's button in character select if the value of this field is one of the flags your active theme provides: cn, de, es, fr, gb, in, it, jp, pt or us.
 
 
 ### Pop Effects configuration (PopFX)
@@ -345,7 +344,7 @@ Putting things too close to the edge or the middle may cause unsightly cutoffs.
 Good use of face/face2 may alleviate these issues for the center.  
 
 Aspect ratio: 1:1 (square)  
-Recommended size: 96x96px
+Recommended size: 96x96px (2x resolution)
 
 ##### filler1
 
@@ -365,13 +364,13 @@ This will get drawn on top of the filler sprites.
 
 Sprite for the center of garbage pieces of odd-numbered height (1, 3, ...), or all of them if face2 is not provided  
 Aspect ratio: 1:1 (square)  
-Recommended size: 96x96px
+Recommended size: 96x96px (2x resolution)
 
 ##### face2
 
 Optional sprite that replaces face on garbage pieces of odd-numbered width  
 Aspect ratio: 1:1 (square)  
-Recommended size: 96x96px
+Recommended size: 96x96px (2x resolution)
 
 For most mods this will be obsolete, it exists mainly to provide better support for garbage blocks with tiled backgrounds.
 
@@ -379,7 +378,7 @@ For most mods this will be obsolete, it exists mainly to provide better support 
 
 Sprite for the center of garbage pieces of even-numbered height (2, 4, ...)  
 Aspect ratio: 1:2  
-Recommended size: 96x192px
+Recommended size: 96x192px (2x resolution)
 
 
 #### Sides
@@ -390,13 +389,13 @@ These will get drawn on top of filler / center sprites.
 
 Sprites for covering the top and bottom side of the garbage.  
 They will get stretched to the (varying) width of the garbage.  
-Recommended size: 12px high
+Recommended size: 12px high (2x resolution)
 
 ##### "left", "right"
 
 Sprites for the left and right side of the garbage.  
 They will get stretched to the (varying) height of the garbage  
-Recommended size: 48px wide
+Recommended size: 48px wide (2x resolution)
 
 
 #### Corners
@@ -404,7 +403,7 @@ Recommended size: 48px wide
 These will get drawn on top of filler / side sprites  
 
 Aspect Ratio: 8:3
-Recommended size: 48x18px  
+Recommended size: 48x18px (2x resolution)  
 "topleft", "botleft", "topright", "botright"  
 The names say everything.
 
@@ -414,7 +413,7 @@ The names say everything.
 Sprites that will be on display on each individual garbage panel when garbage is getting cleared.  
 
 Aspect ratio: 1:1 (square)  
-Recommended size: 96x96px
+Recommended size: 96x96px (2x resolution)
 
 ##### pop
 
@@ -432,14 +431,14 @@ On display when the garbage gets cleared initially, rapidly alternates with pop 
 Display of the character ingame on the player 1 side.  
 
 Aspect ratio: 1:2  
-Recommended size: 576x1152px
+Recommended size: 576x1152px (2x resolution)
 
 #### portrait2
 
 Display of the character ingame on the player 2 side.  
 
 Aspect ratio: 1:2  
-Recommended size: 576x1152px
+Recommended size: 576x1152px (2x resolution)
 
 If not present, portrait will get mirrored instead.  
 This exists so that characters with unique asymmetrical features can retain them and appear correctly on both sides.
@@ -449,7 +448,7 @@ This exists so that characters with unique asymmetrical features can retain them
 Displays in character selection.  
 
 Aspect ratio: 1:1 (square)  
-Recommended size: 168x168px
+Recommended size: 168x168px (2x resolution)
 
 #### burst
 
@@ -459,7 +458,7 @@ The left of the frame will be pointing towards the center of the cards when rota
 Frames 2 to 9 are the animation used for the burst effect coming out of panels when they pop.
 
 Aspect ratio of each individual frame: 1:1 (square)
-Recommended size per frame: 96x96px (size of a 2x resolution panel)
+Recommended size per frame: 96x96px (2x resolution)
 
 #### fade
 
@@ -468,7 +467,7 @@ The image should be 9 equal sized frames in a row, the first frame is currently 
 The fade animation is centered over the panel but smaller than a panel.
 
 Aspect ratio of each individual frame: 1:1 (square)
-Recommended size per frame: 64x64px (scaled down to 32 pixels centered on panel center, so gives 2x resolution)
+Recommended size per frame: 192x192px (2x resolution)
 
 #### telegraph
 
@@ -503,7 +502,7 @@ Recommended size: 144x96px (2x resolution)
 
 ## Sound Effects (SFX)
 
-Allowed formats are .mp3, .ogg, .wav, .it, .flac.
+Allowed formats are .mp3, .ogg, .wav, .flac and the tracker formats listed in [modplug.md](modplug.md).
 
 Most SFX allow you to provide multiple variations. If multiple files are present for the same SFX, selection between the available files is random.  
 
@@ -556,7 +555,7 @@ Played when garbage lands on the character's side.
 
 #### selection
 
-Played when selecting the character in character selection.
+Played when selecting the character in character selection. Falls back to the theme's menu_validate sound.
 
 #### win
 

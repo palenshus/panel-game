@@ -7,9 +7,8 @@ local ChallengeModeRecapScene = require("client.src.scenes.ChallengeModeRecapSce
 
 -- Scene for one battle in a challenge mode game
 local Game1pChallenge = class(function(self, sceneParams)
-  self.totalTimeQuads = {}
-  self.stageIndex = GAME.battleRoom.stageIndex
-  self.timeSplitElement = ChallengeModeTimeSplitsUIElement({x = consts.CANVAS_WIDTH / 2, y = 280}, GAME.battleRoom, GAME.battleRoom.stageIndex)
+  self.stageIndex = GAME.battleRoom.run.stageIndex
+  self.timeSplitElement = ChallengeModeTimeSplitsUIElement({x = consts.CANVAS_WIDTH / 2, y = 280}, GAME.battleRoom, self.stageIndex)
   self.uiRoot:addChild(self.timeSplitElement)
 
 end, GameBase)
@@ -24,7 +23,7 @@ end
 
 function Game1pChallenge:startNextScene()
   -- match:deinit is the responsibility of the one switching out of the game scene
-  if GAME.battleRoom.challengeComplete then
+  if GAME.battleRoom.run.complete then
     -- We passed the last level, go to the recap.
     GAME.navigationStack:replace(ChallengeModeRecapScene({challengeMode = GAME.battleRoom}), nil, function() self.match:deinit() end)
   else
@@ -86,15 +85,15 @@ end
 
 function Game1pChallenge:drawStageInfo(drawX, drawY)
   local limit = 400
-  GraphicsUtil.printf("Stage", drawX - limit / 2, drawY, limit, "center", nil, nil, 10)
+  GraphicsUtil.printf(loc("challenge_stage"), drawX - limit / 2, drawY, limit, "center", nil, nil, 10)
   GraphicsUtil.drawPixelFont(self.stageIndex, themes[config.theme].fontMaps.numbers[2], drawX, drawY + 26,
                            themes[config.theme].win_Scale, themes[config.theme].win_Scale, "center", 0)
 end
 
 function Game1pChallenge:drawContinueInfo(drawX, drawY)
   local limit = 400
-  GraphicsUtil.printf("Continues", drawX - limit / 2, drawY, limit, "center", nil, nil, 4)
-  GraphicsUtil.printf(GAME.battleRoom.continues, drawX - limit / 2, drawY + 20, limit, "center", nil, nil, 4)
+  GraphicsUtil.printf(loc("challenge_continues"), drawX - limit / 2, drawY, limit, "center", nil, nil, 4)
+  GraphicsUtil.printf(GAME.battleRoom.run:getContinues(), drawX - limit / 2, drawY + 20, limit, "center", nil, nil, 4)
 end
 
 return Game1pChallenge

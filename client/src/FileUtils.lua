@@ -4,6 +4,8 @@ local system = require("client.src.system")
 local json = require("common.lib.dkjson")
 
 local PREFIX_OF_IGNORED_DIRECTORIES = "__"
+-- how much of an undecodable file is logged, enough to recognise it without copying a large file into the log
+local LOGGED_CONTENT_LENGTH = 200
 
 -- Collection of functions for file operations
 local fileUtils = {}
@@ -21,6 +23,20 @@ function fileUtils.exists(path)
     return love.filesystem.exists(path)
   else
     return love.filesystem.getInfo(path) ~= nil
+  end
+end
+
+-- Opens the file at a sandbox path in the given mode
+-- LÖVE 12 renamed love.filesystem.newFile to openFile and made the mode required
+---@param path string
+---@param mode love.FileMode
+---@return love.File?
+---@return string? errorMessage
+function fileUtils.openFile(path, mode)
+  if system.meetsLoveVersionRequirement(12, 0) then
+    return love.filesystem.openFile(path, mode)
+  else
+    return love.filesystem.newFile(path, mode)
   end
 end
 
@@ -128,31 +144,54 @@ function fileUtils.recursiveRemoveFiles(folder, targetName)
   end
 end
 
--- returns the table for the deserialized json at the specified file path
----@param file string
+--- Reads JSON from a file object, opening it for reading unless it is already open, and closing it after reading.
+---@param file love.File
 ---@return table? # nil if the file could not be read or deserialization failed
-function fileUtils.readJsonFile(file)
-  if not fileUtils.exists(file) then
-    logger.debug("No file at specified path " .. file)
-    return nil
-  else
-    local fileContent, info = love.filesystem.read(file)
-    if type(info) == "string" then
-      -- info is the number of read bytes if successful, otherwise an error string
-      -- thus, if it is of type string, that indicates an error
-      logger.warn("Could not read file at path " .. file)
-      return nil
-    else
-      local value, _, errorMsg = json.decode(fileContent)
-      if errorMsg then
-        logger.error("Error reading " .. file .. ":\n" .. errorMsg .. ":\n" .. fileContent)
-        return nil
-      else
-        ---@cast value table
-        return value
-      end
+---@return ("read"|"decode")? failure
+function fileUtils.readJsonFromFile(file)
+  local filename = file:getFilename()
+  if not file:isOpen() then
+    local opened, openError = file:open("r")
+    if not opened then
+      logger.warn("Could not open file " .. filename .. ": " .. tostring(openError))
+      return nil, "read"
     end
   end
+  local fileContent, info = file:read()
+  local closed, closeError = file:close()
+  if not closed then
+    logger.warn("Could not close file " .. filename .. ": " .. tostring(closeError))
+    return nil, "read"
+  end
+
+  if not fileContent then
+    logger.warn("Could not read file " .. filename .. ": " .. tostring(info))
+    return nil, "read"
+  end
+  local value, _, errorMsg = json.decode(fileContent)
+  if errorMsg then
+    logger.error("Error reading " .. filename .. ":\n" .. errorMsg .. ":\n" .. fileContent:sub(1, LOGGED_CONTENT_LENGTH))
+    return nil, "decode"
+  end
+  ---@cast value table
+  return value
+end
+
+--- Reads JSON at a sandbox path using the same decoder as dropped files.
+---@param path string
+---@return table?
+---@return ("read"|"decode")? failure
+function fileUtils.readJsonFile(path)
+  if not fileUtils.exists(path) then
+    logger.debug("No file at specified path " .. path)
+    return nil, "read"
+  end
+  local file, openError = fileUtils.openFile(path, "r")
+  if not file then
+    logger.warn("Could not open file " .. path .. ": " .. tostring(openError))
+    return nil, "read"
+  end
+  return fileUtils.readJsonFromFile(file)
 end
 
 --returns a source, or nil if it could not find a file
@@ -248,38 +287,27 @@ function fileUtils.getSoundFileName(soundName, path)
   end
 end
 
-function fileUtils.saveTextureToFile(texture, filePath, format)
-  local loveMajor = love.getVersion()
+-- Returns the folder and the file name saveReplay writes the replay to
+---@param replay ReplayV3
+---@return string folder
+---@return string fileName
+local function replayLocation(replay)
+  return replay:generatePath("/"), replay:generateFileName() .. ".json"
+end
 
-  local imageData
-  if loveMajor >= 12 then
-    imageData = love.graphics.readbackTexture(texture)
-  else
-    -- this code branch is untested but the function is also not used in production at the moment
-    if texture:typeOf("Canvas") then
-      imageData = texture:newImageData()
-    else
-      local canvas = love.graphics.newCanvas(texture:getDimensions())
-      local currentCanvas = love.graphics.getCanvas()
-      love.graphics.setCanvas(canvas)
-      love.graphics.draw(texture)
-      love.graphics.setCanvas(currentCanvas)
-      imageData = canvas:newImageData()
-    end
-  end
-
-  local data = imageData:encode(format)
-  --- Not sure if this is right, revisit
-  ---@diagnostic disable-next-line: param-type-mismatch
-  love.filesystem.write(filePath .. "." .. format, data)
+-- Returns the path of the file saveReplay writes the replay to
+---@param replay ReplayV3
+---@return string
+function fileUtils.getReplayPath(replay)
+  local folder, fileName = replayLocation(replay)
+  return folder .. "/" .. fileName
 end
 
 ---@param replay ReplayV3
 function fileUtils.saveReplay(replay)
-  local path = replay:generatePath("/")
-  local filename = replay:generateFileName()
-  GAME.lastReplayPath = path
-  fileUtils.writeJson(path, filename .. ".json", replay, replay.keyOrder)
+  local folder, fileName = replayLocation(replay)
+  GAME.lastReplayPath = folder
+  fileUtils.writeJson(folder, fileName, replay, replay.keyOrder)
 end
 
 ---@param files string[]

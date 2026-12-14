@@ -6,6 +6,7 @@ local consts = require("common.engine.consts")
 local save = require("client.src.save")
 local InputConfigMenu = require("client.src.scenes.InputConfigMenu")
 local logger = require("common.lib.logger")
+local InputSource = require("client.src.input.InputSource")
 
 local DiscordCommunitySetup = class(function(self, sceneParams)
   self.music = "main"
@@ -85,12 +86,12 @@ local DiscordCommunitySetup = class(function(self, sceneParams)
   contentStack:addElement(messageLine3)
 
   local discordLinkButton = ui.MenuItem.createButtonMenuItem("discord_join_link", nil, nil, function()
-    GAME.theme:playValidationSfx()
+    self:playValidationSfx()
     love.system.openURL("https://discord.panelattack.com")
   end)
   
   local continueButton = ui.MenuItem.createButtonMenuItem("next_button", nil, nil, function()
-    GAME.theme:playValidationSfx()
+    self:playValidationSfx()
     config.discordCommunityShown = true
     write_conf_file()
     GAME.navigationStack:pop()
@@ -113,7 +114,7 @@ DiscordCommunitySetup.name = "DiscordCommunitySetup"
 
 function DiscordCommunitySetup:update(dt)
   GAME.theme.images.bg_main:update(dt)
-  self.menu:receiveInputs()
+  self.menu:receiveInputs(InputSource.anyPlayer, dt)
 end
 
 function DiscordCommunitySetup:draw()

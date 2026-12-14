@@ -1,0 +1,25 @@
+# may be used to create fused builds with love-build
+dist
+build.lua
+# may be used to create fused builds with makelove
+makelove.toml
+# directories added by the IDE, except the shared LÖVE 12 annotations
+.vscode/*
+!.vscode/love2d-12/
+# files generated from running the server locally
+placement_matches
+csprng_seed.txt
+GameResults.csv
+PADatabase.sqlite3
+players.txt
+leaderboard.csv
+ftp
+reports
+# for developing and debugging updater related features you may want to drop these in
+updater
+releaseStreams.json
+# backups left by editors and tools, at any depth
+.backup/
+# left by running Python scripts and picking a local Python version, at any depth
+__pycache__/
+.python-version

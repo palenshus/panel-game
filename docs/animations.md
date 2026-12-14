@@ -1,0 +1,195 @@
+# Animation Loader JSON Documentation
+
+## Scenes in a theme
+
+A theme keeps its animation files in its `scenes` folder, named after the screen that draws them, e.g. `scenes/TitleScreen.json`. Image paths and file refs in them are relative to the theme folder, so a scene can draw the theme's other images, e.g. `background/main`, as well as its own, e.g. `scenes/Gear0`.
+
+The title screen draws its title image if the theme has one, then `scenes/TitleScreen.json` on top if the theme has it. Either can be left out, so a title scene that draws the whole screen can bring its own background and the theme can leave out the title image.
+
+The main menu draws `scenes/MainMenu.json` in place of the main menu background image (`background/main`) if the theme has it, and the image otherwise, as a stage draws its `background.json` in place of its background image. The other menus still draw the image, so keep it.
+
+A scene is laid out in the game's own 1280x720 canvas units, never laid out smaller and scaled up, so its art lands on the canvas's pixels. Its file draws exactly one top-level drawable: a container with `"size": {"width": 1280, "height": 720}`, at 0,0 and with no `xScale` or `yScale`, holding everything the scene draws. Templates (`templateOnly`) may sit beside it, since they aren't drawn. A scene file without that container stops with an error naming the file. Files a scene imports with `ref` don't need one.
+
+## Stage backgrounds
+
+A stage can have an animated background in the same format, a `background.json` in its folder with image paths and file refs written from the stage folder. See [the stage documentation](stages.md#backgroundjson).
+
+## Example
+
+This scene defines a spinning gear once, then in its canvas container draws the theme's background and places the gear twice, the second one bigger and spinning the other way:
+
+```json
+{
+  "drawables": [
+    {
+      "id": "gear",
+      "templateOnly": true,
+      "filePath": "scenes/Gear0",
+      "anchor": "center",
+      "animationTracks": [
+        {
+          "repeat": "loop",
+          "steps": [
+            {
+              "animateProperties": {"rotation": 6.28318},
+              "durationSeconds": 20,
+              "easeType": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "size": {"width": 1280, "height": 720},
+      "children": [
+        {
+          "filePath": "background/main"
+        },
+        {
+          "ref": "gear",
+          "overrides": {"position": {"x": 300, "y": 200}}
+        },
+        {
+          "ref": "gear",
+          "overrides": {
+            "position": {"x": 600, "y": 200},
+            "xScale": 1.5,
+            "yScale": 1.5,
+            "animationTracks": [{"steps": [{"animateProperties": {"rotation": -6.28318}}]}]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+For a full scene, see the [Panel Attack Modern title screen](../client/assets/themes/Panel%20Attack%20Modern/scenes/TitleScreen.json).
+
+## Root Level Properties
+
+### `drawables`
+An array containing drawable objects that will be rendered. This is the main container for all visual elements in the scene.
+
+## Drawable Properties
+
+### Basic Properties
+
+#### `id`
+A unique identifier for the drawable. Used for referencing this drawable from other drawables.
+
+#### `filePath`
+Path to an image file without its extension, relative to the theme folder for theme scenes. `@2x` and `@3x` versions are picked like for other theme images. When specified, loads a texture for this drawable that will be drawn.
+
+#### `ref`
+Reference to another drawable by ID or to another JSON file. To reference an ID in this file, just use the ID. To reference an ID in another file use "scenes/file.json#id". If you want to import a whole file, you can just use "scenes/file.json". This allows reusing existing drawables or importing from external files. File references are relative to the theme folder like `filePath`, whichever file they are written in, so a reference can be copied between files unchanged. They can't contain `..`. Every import is its own copy, so a file can be imported more than once.
+
+A reference may only have `id`, `ref`, `overrides` and `templateOnly`, anything else should go in `overrides`.
+
+#### `templateOnly`
+When true, the drawable isn't drawn itself and only exists to be referenced. Use it to define a part once and place copies of it with `ref` and `overrides`.
+
+#### `overrides`
+Table of property overrides to apply when using a `ref`. Allows customizing referenced drawables without modifying the original. This will directly apply the properties recursively, so you can apply deep overrides if you use the same structure. Arrays are overridden by position, so `"children": [{}, {}, {"tint": [1, 0, 0]}]` only tints the third child. Note you cannot apply overrides to a whole file import.
+
+### Position and Size
+
+#### `position`
+Object containing `x` and `y` coordinates for the drawable's position.
+- `x`: Horizontal position (default: 0)
+- `y`: Vertical position (default: 0)
+
+#### `size`
+Object containing dimensions for the drawable. Use this to automatically change the xScale or yScale to be appropriate to match the given width or height, or for a repeated texture the area it tiles over, see `wrap`
+- `width`: Width the drawable should be drawn
+- `height`: Height the drawable should be drawn
+
+### Transform Properties
+
+#### `rotation`
+Rotation angle in radians (default: 0).
+
+#### `scale`
+- `xScale`: how much to scale the image and children in x direction, you can't specify this and width
+- `yScale`: how much to scale the image and children in y direction, you can't specify this and height
+
+#### `anchor`
+Determines which point of the drawable is positioned at the x,y coordinates. Options:
+- `"topLeft"` (default)
+- `"topCenter"`
+- `"topRight"`
+- `"centerLeft"`
+- `"center"`
+- `"centerRight"`
+- `"bottomLeft"`
+- `"bottomCenter"`
+- `"bottomRight"`
+
+Drawables with non-`"topLeft"` anchor must have width and height greater than 0 set or a texture
+
+#### `pivot`
+Determines the point around which rotation and scaling occur. Same options as `anchor` (default: `"center"` for drawables with a texture, `"topLeft"` for containers).
+
+Drawables with non-`"topLeft"` pivot must have width and height greater than 0 set or a texture
+
+### Visual Properties
+
+#### `alpha`
+Transparency level from 0 (fully transparent) to 1 (fully opaque) (default: 1).
+
+#### `tint`
+RGB color tint applied to the drawable as an array of three values [r, g, b] where each component ranges from 0 to 1 (default: [1, 1, 1] for white/no tint).
+
+#### `blendMode`
+How this drawable blends with what's behind it (default: `"alpha"`). Uses Love2D blend modes.
+
+#### `alphaMode`
+How alpha blending is calculated (default: `"alphamultiply"`). Uses Love2D alpha modes.
+
+#### `stencil`
+Boolean indicating whether this drawable should only draw in the spots all its previous siblings draw. I.E. the siblings before this drawable will mask it. (default: false).
+
+### Texture Properties
+
+#### `wrap`
+When set to `"repeat"`, enables texture wrapping and adds scrolling capabilities. Sets up the texture to repeat and enables `scrollX`/`scrollY` properties. A repeated texture tiles over its `size` at its own size instead of stretching to it, so a small texture can cover the whole screen.
+
+#### `scrollX`
+Horizontal scroll offset for repeating textures (only available when `wrap` is `"repeat"`). It's drawn at whole pixels, so the texture's edges stay sharp while it scrolls.
+
+#### `scrollY`
+Vertical scroll offset for repeating textures (only available when `wrap` is `"repeat"`), drawn at whole pixels like `scrollX`.
+
+### Animation Properties
+
+#### `animationTracks`
+Array of animation track objects that define how the drawable's properties change over time. Each track contains:
+
+##### Track Properties:
+- `steps`: Array of animation steps
+- `repeat`: What the track does after its last step (default: `"none"`)
+  - `"none"` – Stops at the end of the last step.
+  - `"loop"` – Starts over from the first step.
+  - `"yoyo"` – Plays the steps backwards back to the start, then forwards again, and so on.
+
+##### Step Properties (within each step in `steps`):
+- `durationSeconds`: How long this step takes to complete (required)
+- `delaySeconds`: Delay before starting this step (optional)
+- `easeType`: Easing function to use for the animation (required)
+  - `linear` – Constant speed.
+  - `quadin` / `quadout` / `quadinout` – Ease using t² (slow > fast, fast > slow, or both).
+  - `cubicin` / `cubicout` / `cubicinout` – Steeper cubic curve (t³).
+  - `quartin` / `quartout` / `quartinout` – Even steeper quartic curve (t⁴).
+  - `quintin` / `quintout` / `quintinout` – Sharpest power curve (t⁵).
+  - `sinein` / `sineout` / `sineinout` – Smooth wave-like motion.
+  - `expoin` / `expoout` / `expoinout` – Exponential acceleration/deceleration.
+  - `circin` / `circout` / `circinout` – Circular motion effect.
+  - `backin` / `backout` / `backinout` – Overshoots slightly before settling.
+  - `elasticin` / `elasticout` / `elasticinout` – Springy, elastic motion.
+- `animateProperties`: Object containing the target values for properties to animate to
+
+### Hierarchy
+
+#### `children`
+Array of child drawables that will be rendered relative to this drawable's transform. Child drawables inherit the parent's transformations.

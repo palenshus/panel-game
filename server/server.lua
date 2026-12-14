@@ -5,6 +5,7 @@ local socket = require("common.lib.socket")
 local logger = require("common.lib.logger")
 local class = require("common.lib.class")
 local ServerProtocol = require("common.network.ServerProtocol")
+local NetworkProtocol = require("common.network.NetworkProtocol")
 json = require("common.lib.dkjson")
 require("common.lib.mathExtensions")
 require("common.lib.util")
@@ -49,12 +50,15 @@ local time = os.time
 ---@field spectatorToRoom table<ServerPlayer, Room>
 ---@field nameToPlayer table<string, ServerPlayer>
 ---@field lastProcessTime integer
+---@field lastPingBroadcastTime integer
 ---@field lastFlushTime integer timestamp for when logs were last flushed to file
 ---@field lobbyChanged boolean if new lobby data should be sent out on the next loop
 ---@field playerbase table
 ---@field leaderboard Leaderboard
 ---@field persistence Persistence
 ---@field _shuttingDown boolean
+---@field errorReportDirectory string the folder error report files are written to
+---@field errorReportWindowsByAddress table<string, {startTime: integer, reportCount: integer}> each reporting address's current window and how many reports it sent in it
 local Server = class(
 ---@param self Server
 ---@param databaseParam ServerDB
@@ -76,11 +80,13 @@ local Server = class(
     self.persistence = persistence
     self.lastProcessTime = time()
     self.lastFlushTime = self.lastProcessTime
+    self.lastPingBroadcastTime = self.lastProcessTime
     self.lobbyChanged = false
     self._shuttingDown = false
+    self.errorReportDirectory = "reports"
+    self.errorReportWindowsByAddress = {}
 
-    FileIO.read_csprng_seed_file()
-    initialize_mt_generator(csprng_seed)
+    initialize_mt_generator(self.persistence.getCsprngSeed())
     seed_from_mt(extract_mt())
     -- local server_start_time = os.time()
     -- print("current local time: "..server_start_time)
@@ -95,6 +101,10 @@ local Server = class(
     logger.debug("initialized!")
   end
 )
+
+-- How many error reports one address may send per window; a client stuck crashing in a loop sends dozens a second
+Server.ERROR_REPORTS_PER_ADDRESS_PER_WINDOW = 10
+Server.ERROR_REPORT_WINDOW_SECONDS = 60 * 60
 
 function Server:start()
   logger.info("Starting up server with port: " .. (SERVER_PORT or 49569))
@@ -425,6 +435,10 @@ function Server:update()
   if currentTime ~= self.lastProcessTime then
     self:flushLogs(currentTime)
     self.lastProcessTime = currentTime
+    if currentTime - self.lastPingBroadcastTime >= Connection.PING_INTERVAL then
+      self:broadcastPings()
+      self.lastPingBroadcastTime = currentTime
+    end
   end
 
   -- If the lobby changed tell everyone
@@ -437,7 +451,7 @@ function Server:acceptNewConnections()
   if newConnectionSocket then
     newConnectionSocket:settimeout(0)
     logger.debug("Accepted connection " .. self.connectionNumberIndex)
-    local connection = Connection(newConnectionSocket, self.connectionNumberIndex)
+    local connection = Connection(newConnectionSocket, self.connectionNumberIndex, socket.gettime)
     self.socketToConnectionIndex[newConnectionSocket] = self.connectionNumberIndex
     self:addConnection(connection)
   end
@@ -577,7 +591,7 @@ function Server:processMessage(message, connection)
   message = ClientMessages.sanitizeMessage(message)
 
   if message.error_report then -- Error report is checked for first so that a full login is not required
-    self:handleErrorReport(message.error_report)
+    self:handleErrorReport(message.error_report, connection.socket:getpeername())
     -- After sending the error report, the client will throw the error, so end the connection.
     local player = self.connectionToPlayer[connection]
     if player then
@@ -638,7 +652,9 @@ function Server:processMessage(message, connection)
     elseif (player.state == "playing" or player.state == "paused") and message.type == "pauseToggle" then
       self.rooms[message.roomNumber]:togglePause(player, message.paused)
     elseif (player.state == "spectating") and message.leave_room then
-      if self.spectatorToRoom[player] and self.spectatorToRoom[player]:remove_spectator(player) then
+      local room = self.spectatorToRoom[player]
+      self.spectatorToRoom[player] = nil
+      if room and room:remove_spectator(player) then
         self:setLobbyChanged()
         return true
       end
@@ -650,11 +666,34 @@ function Server:processMessage(message, connection)
   return false
 end
 
-function Server:handleErrorReport(errorReport)
+-- Writes the error report to a file, unless its address has already sent its limit of reports for this window
+---@param errorReport table
+---@param ipAddress string? the address the report came from
+function Server:handleErrorReport(errorReport, ipAddress)
+  if not self:acceptsErrorReportFrom(ipAddress or "unknown address") then
+    return
+  end
   logger.warn("Received an error report.")
-  if not FileIO.write_error_report(errorReport) then
+  if not FileIO.write_error_report(errorReport, self.errorReportDirectory, time()) then
     logger.error("The error report was either too large or had an I/O failure when attempting to write the file.")
   end
+end
+
+-- Counts a report from ipAddress against its window, logging once when the address goes over the limit
+---@param ipAddress string
+---@return boolean # if the report is within the address's limit
+function Server:acceptsErrorReportFrom(ipAddress)
+  local now = time()
+  local window = self.errorReportWindowsByAddress[ipAddress]
+  if not window or now - window.startTime >= self.ERROR_REPORT_WINDOW_SECONDS then
+    window = {startTime = now, reportCount = 0}
+    self.errorReportWindowsByAddress[ipAddress] = window
+  end
+  window.reportCount = window.reportCount + 1
+  if window.reportCount == self.ERROR_REPORTS_PER_ADDRESS_PER_WINDOW + 1 then
+    logger.warn("Dropping error reports from " .. ipAddress .. " for the rest of its " .. self.ERROR_REPORT_WINDOW_SECONDS .. " second window: it sent more than " .. self.ERROR_REPORTS_PER_ADDRESS_PER_WINDOW)
+  end
+  return window.reportCount <= self.ERROR_REPORTS_PER_ADDRESS_PER_WINDOW
 end
 
 -- Flush the log so we can see new info periodically. The default caches for huge amounts of time.
@@ -666,6 +705,26 @@ function Server:flushLogs(currentTime)
       end
     )
     self.lastFlushTime = currentTime
+  end
+end
+
+-- Tells each player whose client understands ping updates the current and average ping of every player online,
+-- except players in a match, where nothing shows pings
+function Server:broadcastPings()
+  local players = {}
+  for _, player in pairs(self.publicIdToPlayer) do
+    players[#players + 1] = player
+  end
+  table.sort(players, function(a, b)
+    return a.publicPlayerID < b.publicPlayerID
+  end)
+  local update = ServerProtocol.pingUpdate(players)
+  local encoded = NetworkProtocol.markedMessageForTypeAndBody(update.messageType.prefix, json.encode(update.messageText))
+
+  for _, player in ipairs(players) do
+    if player.understandsPingUpdates and player.state ~= "playing" then
+      player:send(encoded)
+    end
   end
 end
 
@@ -744,6 +803,9 @@ function Server:login(connection, userId, name, ipAddress, port, engineVersion, 
 
     local player = Player(userId, connection, name, self.playerbase.privateIdToPublicId[userId])
     player.save_replays_publicly = loginMessage.save_replays_publicly
+    -- clients from before ping updates never take a message type they don't know out of their queue, which also stops
+    -- their dropOldInputMessages at it, so only clients that say they understand it get pingUpdate
+    player.understandsPingUpdates = loginMessage.understandsPingUpdates
     player:setState("lobby")
     assert(player.publicPlayerID ~= nil)
     player:updateSettings(loginMessage.playerSettings)

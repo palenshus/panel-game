@@ -7,8 +7,6 @@ local ui = require("client.src.ui")
 local TouchInputDetector = require("client.src.TouchInputDetector")
 local GameBase = require("client.src.scenes.GameBase")
 local GraphicsUtil = require("client.src.graphics.graphics_util")
-local focusable = require("client.src.ui.Focusable")
-local directsFocus = require("client.src.ui.FocusDirector")
 local PuzzleEditorStackOverlay = require("client.src.ui.PuzzleEditorStackOverlay")
 
 ---@class PuzzleEditorScene : GameBase
@@ -71,7 +69,6 @@ function PuzzleEditorScene:customLoad()
   end
 
   self:createUI()
-  self:setupFocusManagement()
 
   logger.debug("PuzzleEditorScene loaded successfully")
 end
@@ -253,21 +250,21 @@ function PuzzleEditorScene:createEditorControls()
   controls[#controls + 1] = self.palettePanel
 
   controls[#controls + 1] = ui.TextButton({
-    label = ui.Label({text = "Clear Solution"}),
+    label = ui.Label({text = "pz_editor_clear_solution"}),
     width = 100,
     height = 25,
     onClick = function() self:clearSolution() end
   })
 
   controls[#controls + 1] = ui.TextButton({
-    label = ui.Label({text = "Save Puzzle"}),
+    label = ui.Label({text = "pz_editor_save_puzzle"}),
     width = 100,
     height = 25,
     onClick = function() self:savePuzzle() end
   })
 
   controls[#controls + 1] = ui.TextButton({
-    label = ui.Label({text = "Exit Editor"}),
+    label = ui.Label({text = "pz_editor_exit"}),
     width = 100,
     height = 25,
     onClick = function() self:exitEditor() end
@@ -281,14 +278,6 @@ function PuzzleEditorScene:createEditorControls()
   controls[#controls + 1] = self.statusLabel
 
   return controls
-end
-
-function PuzzleEditorScene:setupFocusManagement()
-  focusable(self.editorPanel)
-  directsFocus(self)
-
-  ---@diagnostic disable-next-line: undefined-field
-  self:setFocus(self.palettePanel)
 end
 
 function PuzzleEditorScene:createPanelButton(color)
@@ -312,7 +301,7 @@ function PuzzleEditorScene:createPanelButtonSmall(color, size)
         self.garbageMode = false
         self.shockGarbageMode = false
         self:updatePaletteSelection()
-        GAME.theme:playValidationSfx()
+        self:playValidationSfx()
       end
     })
   elseif color == 9 then
@@ -330,7 +319,7 @@ function PuzzleEditorScene:createPanelButtonSmall(color, size)
         self.garbageMode = false
         self.shockGarbageMode = false
         self:updatePaletteSelection()
-        GAME.theme:playValidationSfx()
+        self:playValidationSfx()
       end
     })
   else
@@ -349,7 +338,7 @@ function PuzzleEditorScene:createPanelButtonSmall(color, size)
         self.garbageMode = false
         self.shockGarbageMode = false
         self:updatePaletteSelection()
-        GAME.theme:playValidationSfx()
+        self:playValidationSfx()
       end
     })
   end
@@ -367,7 +356,7 @@ function PuzzleEditorScene:createCursorButton(size)
       self.garbageMode = false
       self.shockGarbageMode = false
       self:updatePaletteSelection()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
     end
   })
 end
@@ -385,7 +374,7 @@ function PuzzleEditorScene:createGarbageButton(size)
       self.shockGarbageMode = false
       self.cursorMode = false
       self:updatePaletteSelection()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
     end
   })
 end
@@ -434,7 +423,7 @@ function PuzzleEditorScene:createShockGarbageButton(size)
       self.garbageMode = false
       self.cursorMode = false
       self:updatePaletteSelection()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
     end
   })
 end

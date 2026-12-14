@@ -1,4 +1,5 @@
 ---@diagnostic disable: invisible, undefined-field, inject-field
+local PingStats = require("common.network.PingStats")
 local Server = require("server.server")
 local MockPersistence = require("server.tests.MockPersistence")
 local ClientProtocol = require("common.network.ClientProtocol")
@@ -35,6 +36,8 @@ local playerData = {}
 for i, player in ipairs(ServerTesting.players) do
   player:updateSettings({inputMethod = "controller", level = 10})
   player.connection.loggedIn = false
+  -- the mock connections stand in for a fresh connection on every login, which starts unmeasured
+  player.connection.pingStats = PingStats()
   playerData[player.userId] = player.name
 end
 
@@ -85,14 +88,19 @@ end
 
 ---@param server Server
 ---@param player ServerPlayer
+---@param understandsPingUpdates boolean? if the login says the client understands ping updates
 ---@return ServerPlayer # the new player object generated on the server; use instead of the param player going forward
-function ServerTesting.login(server, player)
+function ServerTesting.login(server, player, understandsPingUpdates)
   if not player.connection.socket then
     player.connection:restore()
   end
   player.connection.loggedIn = false
+  -- the mock connections stand in for a fresh connection on every login, which starts unmeasured
+  player.connection.pingStats = PingStats()
   server:addConnection(player.connection)
-  player.connection:receiveMessage(json.encode(ClientProtocol.requestLogin(player.userId, player.name, 10, "controller", "pacci", nil, nil, nil, nil, true, "with my name").messageText))
+  local loginRequest = ClientProtocol.requestLogin(player.userId, player.name, 10, "controller", "pacci", nil, nil, nil, nil, true, "with my name").messageText
+  loginRequest.understandsPingUpdates = understandsPingUpdates
+  player.connection:receiveMessage(json.encode(loginRequest))
   server:update()
   player.connection.outgoingMessageQueue:clear()
   return server.connectionToPlayer[player.connection]
@@ -103,6 +111,35 @@ function ServerTesting.clearOutgoingMessages(p)
     player.connection.outgoingMessageQueue:clear()
     player.connection.outgoingInputQueue:clear()
   end
+end
+
+-- Hands the server a json message as if player's client had sent it, for the next server update
+---@param player ServerPlayer
+---@param messageText table
+function ServerTesting.receiveMessage(player, messageText)
+  player.connection:receiveMessage(json.encode(messageText))
+end
+
+-- Hands the server an input as if player's client had sent it, for the next server update
+---@param player ServerPlayer
+---@param input string
+function ServerTesting.receiveInput(player, input)
+  player.connection:receiveInput(input)
+end
+
+-- Takes what the server sent player out of their connection, which keeps the json messages and the inputs apart
+---@param player ServerPlayer
+---@return table[] messages the json message texts, oldest first
+---@return string[] inputs the marked input messages, oldest first
+function ServerTesting.takeSentMessages(player)
+  local messages, inputs = {}, {}
+  while player.connection.outgoingMessageQueue:len() > 0 do
+    messages[#messages + 1] = player.connection.outgoingMessageQueue:pop().messageText
+  end
+  while player.connection.outgoingInputQueue:len() > 0 do
+    inputs[#inputs + 1] = player.connection.outgoingInputQueue:pop()
+  end
+  return messages, inputs
 end
 
 function ServerTesting.setupRoom(server, player1, player2, alreadyLoggedIn)

@@ -5,6 +5,7 @@ local GraphicsUtil = require("client.src.graphics.graphics_util")
 local consts = require("common.engine.consts")
 local save = require("client.src.save")
 local logger = require("common.lib.logger")
+local InputSource = require("client.src.input.InputSource")
 
 local LanguageSelectSetup = class(function(self, sceneParams)
   self.music = "main"
@@ -47,11 +48,26 @@ function LanguageSelectSetup:load(sceneParams)
   }))
 
   self.disclaimerLabel = ui.Label({
-    text = "translation_disclaimer",
+    text = "",
+    translate = false,
     hAlign = "center"
   })
 
   contentStack:addElement(self.disclaimerLabel)
+  self:setLanguage(Localization:get_language())
+end
+
+-- Switches the game to the language and shows its translation disclaimer, which English doesn't have
+---@param languageCode LanguageCode
+function LanguageSelectSetup:setLanguage(languageCode)
+  GAME:setLanguage(languageCode)
+  self.disclaimerLabel.fontSize = Localization.languageCodeToFontData[languageCode].fontSize
+  if languageCode == "EN" then
+    self.disclaimerLabel:setText("", nil, false)
+  else
+    self.disclaimerLabel:setText("translation_disclaimer", nil, true)
+    self.disclaimerLabel:refreshLocalization()
+  end
 end
 
 LanguageSelectSetup.name = "LanguageSelectSetup"
@@ -62,7 +78,7 @@ function LanguageSelectSetup:createLanguageMenu()
 
   for i, language in ipairs(languageData) do
     table.insert(languageMenuItems, ui.MenuItem.createButtonMenuItemWithLabel(languageLabels[i], function()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
       config.language_code = language.code
       GAME:setLanguage(language.code)
       write_conf_file()
@@ -84,15 +100,12 @@ function LanguageSelectSetup:update(dt)
     if menuItem.selected then
       local code = Localization:getLanguageCode(menuItem.textButton.label.text)
       if Localization:get_language() ~= code then
-        GAME:setLanguage(code)
-        self.disclaimerLabel.fontSize = Localization.languageCodeToFontData[code].fontSize
+        self:setLanguage(code)
       end
-      
-      self.disclaimerLabel:refreshLocalization()
     end
   end
   
-  self.menu:receiveInputs()
+  self.menu:receiveInputs(InputSource.anyPlayer, dt)
 end
 
 function LanguageSelectSetup:draw()

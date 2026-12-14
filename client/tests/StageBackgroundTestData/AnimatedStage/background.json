@@ -1,0 +1,31 @@
+{
+  "drawables": [
+    {
+      "id": "canvas",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "children": [
+        {
+          "id": "Glow",
+          "filePath": "glow",
+          "alpha": 1,
+          "animationTracks": [
+            {
+              "steps": [
+                {
+                  "durationSeconds": 1,
+                  "easeType": "linear",
+                  "animateProperties": {
+                    "alpha": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

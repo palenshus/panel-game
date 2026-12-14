@@ -7,8 +7,10 @@ local input = require("client.src.inputManager")
 local tableUtils = require("common.lib.tableUtils")
 local consts = require("common.engine.consts")
 local StageLoader = require("client.src.mods.StageLoader")
+local Stage = require("client.src.mods.Stage")
 local ModController = require("client.src.mods.ModController")
 local SoundController = require("client.src.music.SoundController")
+local SceneAnimation = require("client.src.graphics.SceneAnimation")
 local UpdatingImage = require("client.src.graphics.UpdatingImage")
 local prof = require("common.lib.zoneProfiler")
 local ui = require("client.src.ui")
@@ -16,6 +18,7 @@ local FileUtils = require("client.src.FileUtils")
 local ClientStack = require("client.src.ClientStack")
 local MatchRules = require("common.data.MatchRules")
 local DebugSettings = require("client.src.debug.DebugSettings")
+local InputSource = require("client.src.input.InputSource")
 
 -- Scene template for running any type of game instance (endless, vs-self, replays, etc.)
 ---@class GameBase : Scene
@@ -32,7 +35,13 @@ local DebugSettings = require("client.src.debug.DebugSettings")
 ---@field match ClientMatch
 ---@field customDraw fun()?
 ---@field stage Stage
+---@field stageBackground SceneAnimation the stage's animation, drawing its background image when it has none
 ---@field stageTrack StageTrack?
+---@field leaveWarning string? localization key of a warning the pause menu shows before leaving the game
+---@field pauseTitle string localization key of the heading drawn while paused
+---@field pauseSubtitle string localization key of the smaller line under the pause heading
+---@field pauseMenu Menu
+---@field pauseMenuItems MenuItem[]
 local GameBase = class(
 ---@param self GameBase
   function (self, sceneParams)
@@ -60,6 +69,9 @@ local GameBase = class(
     self.droppedFrameCount = 0
 
     self.match = sceneParams.match
+    self.leaveWarning = sceneParams.leaveWarning
+    self.pauseTitle = "pause"
+    self.pauseSubtitle = "pl_pause_help"
   end,
   Scene
 )
@@ -188,15 +200,25 @@ function GameBase:load()
   self.match:connectSignal("countdownEnded", self, self.onGameStart)
 
   self.stage = stages[self.match.stageId]
-  self.backgroundImage = UpdatingImage(self.stage.images.background, false, 0, 0, consts.CANVAS_WIDTH, consts.CANVAS_HEIGHT)
+  self:loadStageBackground()
   self.stageTrack = self:getStageTrack()
 
-  local pauseMenuItems = {
+  self:createPauseMenu()
+
+  leftover_time = 1 / 120
+
+  self:initializeFrameInfo()
+
+  self:customLoad()
+end
+
+-- Creates the pause menu, hidden until the game is paused
+function GameBase:createPauseMenu()
+  self.pauseMenuItems = {
     ui.MenuItem.createButtonMenuItem("pause_resume", nil, true, function()
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
       self.pauseMenu:setVisibility(false)
-      -- Clear focus when pause menu is hidden
-      self.uiRoot:setFocus(nil)
+      self.uiRoot:unfocusChild(InputSource.anyPlayer)
       self.match:togglePause()
       if self.stageTrack and self.pauseState.musicWasPlaying then
         SoundController:playMusic(self.stageTrack)
@@ -204,29 +226,54 @@ function GameBase:load()
       self:initializeFrameInfo()
     end),
   }
-  tableUtils.appendToList(pauseMenuItems, self:customPauseMenuItems())
-  pauseMenuItems[#pauseMenuItems + 1] = ui.MenuItem.createButtonMenuItem("back", nil, true, function()
-    GAME.theme:playCancelSfx()
-    self.match:abort()
-    self:startNextScene()
-  end)
+  tableUtils.appendToList(self.pauseMenuItems, self:customPauseMenuItems())
+  if self.leaveWarning then
+    self.pauseMenuItems[#self.pauseMenuItems + 1] = ui.MenuItem.createButtonMenuItem("leave", nil, true, function()
+      self:showLeaveWarning()
+    end)
+  else
+    self.pauseMenuItems[#self.pauseMenuItems + 1] = ui.MenuItem.createButtonMenuItem("back", nil, true, function()
+      self:leaveGame()
+    end)
+  end
 
   self.pauseMenu = ui.Menu({
     x = 0,
     y = 0,
     hAlign = "center",
     vAlign = "center",
-    menuItems = pauseMenuItems,
+    menuItems = self.pauseMenuItems,
     height = 200
   })
   self.pauseMenu:setVisibility(false)
   self.uiRoot:addChild(self.pauseMenu)
+end
 
-  leftover_time = 1 / 120
+-- Aborts the match and leaves the game scene
+function GameBase:leaveGame()
+  self:playCancelSfx()
+  self.match:abort()
+  self:startNextScene()
+end
 
-  self:initializeFrameInfo()
-
-  self:customLoad()
+-- Replaces the pause heading with the leave warning and the pause menu with a choice between leaving and going back to it
+function GameBase:showLeaveWarning()
+  self:playValidationSfx()
+  self.pauseTitle = "warning"
+  self.pauseSubtitle = self.leaveWarning
+  self.pauseMenu:setMenuItems({
+    ui.MenuItem.createButtonMenuItem("leave", nil, true, function()
+      self:leaveGame()
+    end),
+    ui.MenuItem.createButtonMenuItem("back", nil, true, function()
+      self:playCancelSfx()
+      self.pauseTitle = "pause"
+      self.pauseSubtitle = "pl_pause_help"
+      self.pauseMenu:setMenuItems(self.pauseMenuItems)
+      self.pauseMenu:setSelectedIndex(#self.pauseMenuItems)
+    end),
+  })
+  self.pauseMenu:setSelectedIndex(2)
 end
 
 local function playerPressingStart(match)
@@ -248,11 +295,11 @@ function GameBase:handlePause()
         self.pauseState.musicWasPlaying = self.stageTrack:isPlaying()
         SoundController:pauseMusic()
       end
-      GAME.theme:playValidationSfx()
+      self:playValidationSfx()
     end
   else
-    if (self.pauseMenu.hasFocus == nil or self.pauseMenu.hasFocus == false) and playerPressingStart(self.match) == false then
-      self.uiRoot:setFocus(self.pauseMenu)
+    if not self.pauseMenu:hasFocus(InputSource.anyPlayer) and playerPressingStart(self.match) == false then
+      self.uiRoot:focusChild(self.pauseMenu, InputSource.anyPlayer)
     end
   end
 end
@@ -293,7 +340,7 @@ function GameBase:runGameOver()
   local keyPressed = self:readyToProceedToNextScene()
 
   if ((displayTime >= self.maxDisplayTime and self.maxDisplayTime ~= -1) or (displayTime >= self.minDisplayTime and keyPressed)) then
-    GAME.theme:playValidationSfx()
+    self:playValidationSfx()
     -- the button used to leave is likely still held, so the next scene should not act on it until it is released
     input:ignoreHeldKeysUntilReleased()
     collectgarbage("collect")
@@ -406,13 +453,26 @@ function GameBase:changeMusic(useDangerMusic)
   end
 end
 
+-- Loads the stage's animation, or its background image when it has none
+function GameBase:loadStageBackground()
+  local image = UpdatingImage(self.stage.images.background, false, 0, 0, consts.CANVAS_WIDTH, consts.CANVAS_HEIGHT)
+  self.stageBackground = SceneAnimation(Stage.ANIMATED_BACKGROUND_FILE, self.stage.path, image)
+end
+
+-- Advances the scene's animations and the stage's background, see Scene.updateAnimations
+---@param dt number seconds since the last update
+function GameBase:updateAnimations(dt)
+  Scene.updateAnimations(self, dt)
+  self.stageBackground:update(dt)
+end
+
 function GameBase:update(dt)
   if self.match.ended then
     self:runGameOver()
   else
     if not self.match:hasLocalPlayer() then
       if input.isDown["MenuEsc"] then
-        GAME.theme:playCancelSfx()
+        self:playCancelSfx()
         local room = GAME.netClient:isConnected() and GAME.battleRoom
         if room then
           -- the room is closing rather than going back to character select, so its matchEnded callback must not
@@ -430,7 +490,7 @@ function GameBase:update(dt)
     self:runGame(dt)
   end
   
-  self.uiRoot:handleFocusedInput(input, dt)
+  self.uiRoot:receiveInputs(InputSource.anyPlayer, dt)
   self.uiRoot:update(dt)
 end
 
@@ -453,7 +513,7 @@ function GameBase:draw()
   end
 
   if self.match.isPaused then
-    self.match:draw_pause()
+    self.match:draw_pause(self.pauseTitle, self.pauseSubtitle)
   end
   
   self.uiRoot:draw()
@@ -463,10 +523,13 @@ function GameBase:draw()
   end
 end
 
+-- Draws the stage's animation, or its background image when it has none
+function GameBase:drawStageBackground()
+  self.stageBackground:draw()
+end
+
 function GameBase:drawBackground()
-  if self.backgroundImage then
-    self.backgroundImage:draw()
-  end
+  self:drawStageBackground()
   local backgroundOverlay = themes[config.theme].images.bg_overlay
   if backgroundOverlay then
     backgroundOverlay:draw()

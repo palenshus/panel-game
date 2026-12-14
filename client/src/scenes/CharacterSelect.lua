@@ -226,7 +226,7 @@ function CharacterSelect:createReadyButton()
       player = GAME.localPlayer
     end
     player:setWantsReady(not player.settings.wantsReady)
-    GAME.theme:playValidationSfx()
+    self:playValidationSfx()
   end
   readyButton.onSelect = readyButton.onClick
 
@@ -242,7 +242,7 @@ function CharacterSelect:createLeaveButton()
     backgroundColor = {1, 1, 1, 0},
     outlineColor = {1, 1, 1, 1},
     onClick = function()
-        GAME.theme:playCancelSfx()
+        self:playCancelSfx()
         self:leave()
       end
   })
@@ -337,7 +337,7 @@ function CharacterSelect:createChangeInputButton()
     vFill = true,
     players = self.battleRoom.players,
     openInputDeviceOverlay = function ()
-      self.inputDeviceOverlay:open()
+      self.inputDeviceOverlay:openWithAssignmentsReleased()
     end
   })
 end
@@ -439,9 +439,11 @@ function CharacterSelect:getCharacterButtons()
             player:setStage(character.stage)
           end
         end
-        character:playSelectionSfx()
+        if self:isOnScreen() then
+          character:playSelectionSfx()
+        end
       else
-        GAME.theme:playValidationSfx()
+        self:playValidationSfx()
       end
 
       player:setCharacter(selfElement.characterId)
@@ -514,15 +516,16 @@ function CharacterSelect.applySuperSelectInteraction(characterButton)
 
   -- keyboard / controller interaction
   -- by applying focusable we can turn it into an "on release" interaction rather than on press by taking control of input interpretation
-  ui.Focusable(characterButton)
+  characterButton:setFocusable(true)
   characterButton.holdTime = 0
   ---@diagnostic disable-next-line: duplicate-set-field
-  characterButton.receiveInputs = function(self, inputs, dt)
+  characterButton.receiveInputsSelf = function(self, inputSource, dt)
+    local inputs = inputSource:getInputs()
     if inputs.isPressed["Swap1"] then
       -- measure the time the press is held for
       self.holdTime = self.holdTime + dt
     else
-      self:yieldFocus()
+      self:yieldFocus(inputSource)
       -- apply the actual click on release with the held time and reset it afterwards
       self:onClick(inputs, self.holdTime)
       self.holdTime = 0
@@ -581,7 +584,7 @@ function CharacterSelect:createCursor(grid, player)
   player:connectSignal("wantsReadyChanged", cursor, cursor.setRapidBlinking)
 
   cursor.escapeCallback = function()
-    GAME.theme:playCancelSfx()
+    self:playCancelSfx()
     if cursor.selectedGridPos.x == 9 and cursor.selectedGridPos.y == 6 then
       self:leave()
     elseif player.settings.wantsReady then
@@ -594,6 +597,7 @@ function CharacterSelect:createCursor(grid, player)
   player:connectSignal("wantsReadyChanged", cursor, cursor.trap)
 
   grid:addChild(cursor)
+  self.uiRoot:focusChild(cursor, player.inputSource)
 
   return cursor
 end
@@ -656,15 +660,16 @@ function CharacterSelect:createLevelSlider(player, imageWidth, height)
     tickLength = imageWidth,
     value = player.settings.level,
     onValueChange = function(s)
-      GAME.theme:playMoveSfx()
+      s:playMoveSfx()
     end,
     hAlign = "center",
     vAlign = "center",
   })
 
-  ui.Focusable(levelSlider)
+  levelSlider:setFocusable(true)
   ---@diagnostic disable-next-line: duplicate-set-field
-  levelSlider.receiveInputs = function(self, inputs)
+  levelSlider.receiveInputsSelf = function(self, inputSource, dt)
+    local inputs = inputSource:getInputs()
     if inputs:isPressedWithRepeat("Left") then
       self:setValue(self.value - 1)
     end
@@ -677,16 +682,16 @@ function CharacterSelect:createLevelSlider(player, imageWidth, height)
       if self.onBackCallback then
         self:onBackCallback()
       end
-      GAME.theme:playCancelSfx()
-      self:yieldFocus()
+      self:playCancelSfx()
+      self:yieldFocus(inputSource)
     end
 
     if inputs.isDown["Swap1"] or inputs.isDown["Start"] then
       if self.onSelectCallback then
         self:onSelectCallback()
       end
-      GAME.theme:playValidationSfx()
-      self:yieldFocus()
+      self:playValidationSfx()
+      self:yieldFocus(inputSource)
     end
   end
 
@@ -710,14 +715,10 @@ function CharacterSelect:createLevelSlider(player, imageWidth, height)
 
   -- wrap in an extra element so we can offset properly as levelslider is fixed height + width
   local uiElement = ui.UiElement({height = height, hFill = true})
-  ui.Focusable(uiElement)
   uiElement.levelSlider = levelSlider
-  uiElement.levelSlider.yieldFocus = function()
-    uiElement:yieldFocus()
-  end
   uiElement:addChild(levelSlider)
-  uiElement.receiveInputs = function(self, inputs)
-    self.levelSlider:receiveInputs(inputs)
+  uiElement.onFocus = function(self, inputSource)
+    self:forwardFocus(self.levelSlider, inputSource)
   end
 
   -- to update the UI if code gets changed from the backend (e.g. network messages)
@@ -754,11 +755,11 @@ function CharacterSelect:createRankedSelection(player, width)
 
   local rankedSelector = ui.BoolSelector({startValue = player.settings.wantsRanked, isEnabled = player.isLocal, vAlign = "center"})
   rankedSelector.onValueChange = function(boolSelector, value)
-    GAME.theme:playValidationSfx()
+    boolSelector:playValidationSfx()
     player:setWantsRanked(value)
   end
 
-  ui.Focusable(rankedSelector)
+  rankedSelector:setFocusable(true)
 
   player:connectSignal("wantsRankedChanged", rankedSelector, rankedSelector.setValue)
 
@@ -807,7 +808,7 @@ function CharacterSelect:createStyleSelection(player, width)
   -- onValueChange should get implemented by the caller
   -- as likely the UI needs to be altered to accomodate the style choice
 
-  ui.Focusable(styleSelector)
+  styleSelector:setFocusable(true)
 
   player:connectSignal("styleChanged", styleSelector, onStyleChanged)
 
@@ -991,26 +992,23 @@ function CharacterSelect:createSpeedSlider(player, height, min)
     value = player.settings.speed,
     onValueChange = function(slider)
       player:setSpeed(slider.value)
-      GAME.theme:playMoveSfx()
+      slider:playMoveSfx()
     end,
     hAlign = "center",
     vAlign = "center",
   })
-  ui.Focusable(speedSlider)
+  speedSlider:setFocusable(true)
 
   player:connectSignal("startingSpeedChanged", speedSlider, speedSlider.setValue)
 
   -- wrap in an extra element so we can offset properly as speedSlider is fixed height + width
   local uiElement = ui.UiElement({height = height, hFill = true})
-  ui.Focusable(uiElement)
   uiElement.speedSlider = speedSlider
-  uiElement.speedSlider.yieldFocus = function()
-    GAME.theme:playValidationSfx()
-    uiElement:yieldFocus()
-  end
   uiElement:addChild(speedSlider)
-  uiElement.receiveInputs = function(self, inputs)
-    self.speedSlider:receiveInputs(inputs)
+  uiElement.onFocus = function(self, inputSource)
+    self:forwardFocus(self.speedSlider, inputSource, function()
+      self:playValidationSfx()
+    end)
   end
 
   return uiElement
@@ -1046,7 +1044,7 @@ function CharacterSelect:createDifficultyCarousel(player, height, getPresetFunc)
     if getPresetFunc then
       player:setLevelData(getPresetFunc(selectedPassenger.id))
     end
-    GAME.theme:playMoveSfx()
+    carousel:playMoveSfx()
   end
 
   -- to update the UI if code gets changed from the backend (e.g. network messages)
@@ -1057,23 +1055,23 @@ end
 
 function CharacterSelect:updateSelf(dt)
   self.inputDeviceOverlay:openInputDeviceOverlayIfNeeded()
+  -- a cursor only reads its player's own device, so a device no player has asks for the devices again
+  self.inputDeviceOverlay:openIfUnassignedDeviceUsed()
 
   if self.inputDeviceOverlay:isActive() then
     return
   end
 
   for _, cursor in ipairs(self.ui.cursors) do
-    if cursor.player.isLocal and cursor.player.human then
-      if not cursor.player.inputConfiguration then
-        cursor:receiveInputs(input, dt)
-      elseif cursor.player.settings.inputMethod == "controller" then
-        cursor:receiveInputs(cursor.player.inputConfiguration, dt)
-      end
+    local player = cursor.player
+    -- an earlier cursor this frame can release every local device (change input device), so skip players left without one
+    if player.isLocal and player.human and player.inputConfiguration and player.settings.inputMethod == "controller" then
+      self.uiRoot:receiveInputs(player.inputSource, dt)
     end
   end
   if self.battleRoom and self.battleRoom.spectating then
     if input.isDown["MenuEsc"] then
-      GAME.theme:playCancelSfx()
+      self:playCancelSfx()
       self:leave()
     end
   end
