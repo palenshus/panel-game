@@ -10,8 +10,9 @@ local tableClear = require("table.clear")
 --   insert         a panel moved into a gap under panels that are still hovering or popping, so it joins the next link
 --   tornado        two or more panels inserted into the same column in quick succession
 --   stealth        a panel swapped again while its previous swap is still running (a double move)
+--   bloop          stealthing a panel beneath a falling chaining panel, then catching that falling panel onto it
 
----@alias FrameTrickKind "catch" | "groundedCatch" | "slide" | "insert" | "tornado" | "stealth"
+---@alias FrameTrickKind "catch" | "groundedCatch" | "slide" | "insert" | "tornado" | "stealth" | "bloop"
 
 -- how many frames before a link a swap may have happened to count for it
 local LOOKBACK = 180
@@ -19,6 +20,8 @@ local LOOKBACK = 180
 -- 4 frames of its last swap never sat where that swap put it as far as matching goes
 local STEALTH_FRAMES = 4
 local TORNADO_FRAMES = 20
+-- how soon after the stealth's second swap the falling panel has to be caught for a bloop
+local BLOOP_FRAMES = 12
 local PROFILE_HEIGHT = 4
 
 local STATE_CODES = {
@@ -54,7 +57,7 @@ local FrameTricks = class(
   end
 )
 
-FrameTricks.KINDS = { "catch", "groundedCatch", "slide", "insert", "tornado", "stealth" }
+FrameTricks.KINDS = { "catch", "groundedCatch", "slide", "insert", "tornado", "stealth", "bloop" }
 
 ---@param kind string
 ---@return boolean
@@ -187,6 +190,14 @@ local function classifySwap(swap, side, relation)
   return nil
 end
 
+-- whether a cell has a falling, hovering, or popping chain column right above it
+---@param profile string[]
+---@return boolean
+local function isUnderFallingChain(profile)
+  local above = firstOccupied(profile, 3)
+  return above == "f*" or above == "h*" or above == "o*" or above == "p*" or above == "o" or above == "p"
+end
+
 ---@param kind FrameTrickKind
 function FrameTricks:count(kind)
   self.counts[kind] = (self.counts[kind] or 0) + 1
@@ -213,6 +224,8 @@ function FrameTricks:onChainLink(matchingPanels)
 
   local found = {}
   local insertsByColumn = {}
+  local stealths = {}
+  local catches = {}
   for index, swap in ipairs(self.swaps) do
     for _, side in ipairs({ "left", "right" }) do
       local id = side == "left" and swap.leftId or swap.rightId
@@ -238,6 +251,11 @@ function FrameTricks:onChainLink(matchingPanels)
         if kind and kind ~= "insertSupport" then
           found[kind] = true
         end
+        if kind == "catch" or kind == "groundedCatch" then
+          local srcCol = side == "left" and swap.column or swap.column + 1
+          local dstCol = side == "left" and swap.column + 1 or swap.column
+          catches[#catches + 1] = { id = id, row = swap.row, srcCol = srcCol, dstCol = dstCol, clock = swap.clock }
+        end
 
         if relation == "match" then
           -- the same panel swapped the same way in the same row within STEALTH_FRAMES of its previous swap;
@@ -250,11 +268,37 @@ function FrameTricks:onChainLink(matchingPanels)
             local previousId = side == "left" and previous.leftId or previous.rightId
             if previousId == id and previous.row == swap.row then
               found.stealth = true
+              local expectedPrevCol = side == "left" and swap.column - 1 or swap.column + 1
+              if previous.column == expectedPrevCol then
+                local midCol = side == "left" and previous.column + 1 or previous.column
+                local endCol = side == "left" and swap.column + 1 or swap.column
+                local otherColor = side == "left" and swap.rightColor or swap.leftColor
+                local prevDestUp = side == "left" and previous.leftDestinationUp or previous.rightDestinationUp
+                if otherColor ~= 0 and isUnderFallingChain(prevDestUp) then
+                  stealths[#stealths + 1] = {
+                    id = id, row = swap.row, midCol = midCol, endCol = endCol, clock = swap.clock,
+                  }
+                end
+              end
               break
             end
           end
         end
       end
+    end
+  end
+
+  for _, stealth in ipairs(stealths) do
+    for _, catch in ipairs(catches) do
+      if catch.id ~= stealth.id and catch.row == stealth.row + 1
+          and catch.srcCol == stealth.midCol and catch.dstCol == stealth.endCol
+          and catch.clock > stealth.clock and catch.clock - stealth.clock <= BLOOP_FRAMES then
+        found.bloop = true
+        break
+      end
+    end
+    if found.bloop then
+      break
     end
   end
 

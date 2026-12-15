@@ -59,7 +59,7 @@ end
 
 function FrameTrickMissionTests.everyMissionLoadsWithItsCredit()
   local missions = loadMissions()
-  assert(#missions == 300, "expected 300 frame trick missions, loaded " .. #missions)
+  assert(#missions == 350, "expected 350 frame trick missions, loaded " .. #missions)
   local perKind = {}
   for _, puzzle in ipairs(missions) do
     assert(puzzle.puzzleType == Puzzle.PUZZLE_TYPES.trick, puzzle.UUID .. " is not a trick puzzle")
@@ -158,6 +158,23 @@ function FrameTrickMissionTests.goalDisplayShowsTrickAndCredit()
   stack:deinit()
 end
 
+-- the glossary bloop example: stealthing a panel beneath a falling chaining panel, then catching it onto the panel
+function FrameTrickMissionTests.glossaryBloopCountsAsBloop()
+  local puzzle = Puzzle({
+    puzzleType = "trick",
+    startTiming = "immediately",
+    trick = "bloop",
+    chain = 2,
+    level = 10,
+    stack = "000000000000000000000000000000000000000000000000001000003100003900019300",
+    solution = "A6E4U1E27A2Q1A6C6A51Q1A2R1B3J1Z1J1I4Y1A58",
+  })
+  local inputs = InputCompression.decompressInputString2(puzzle.solution) .. string.rep(KeyDataEncoding.idle, 60)
+  local won, counts = play(puzzle, inputs)
+  assert(won, "the glossary bloop example should win a bloop mission")
+  assert((counts.bloop or 0) > 0, "the glossary bloop example should count as a bloop")
+end
+
 FrameTrickMissionTests.everyMissionLoadsWithItsCredit()
 FrameTrickMissionTests.everyMissionIsWonByItsSolution()
 FrameTrickMissionTests.noMissionIsWonWithoutInput()
@@ -165,5 +182,6 @@ FrameTrickMissionTests.trickFieldsSurviveSaving()
 FrameTrickMissionTests.otherPuzzlesKeepTheirUUIDs()
 FrameTrickMissionTests.aStealthOutsideTheLinkDoesNotCount()
 FrameTrickMissionTests.goalDisplayShowsTrickAndCredit()
+FrameTrickMissionTests.glossaryBloopCountsAsBloop()
 
 return FrameTrickMissionTests
